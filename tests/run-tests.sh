@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+fail=0
+for f in "$ROOT/bin/grab" "$ROOT"/lib/*.sh "$ROOT"/tests/*.sh; do
+  if bash -n "$f"; then printf 'PASS syntax: %s\n' "${f#"$ROOT"/}"; else printf 'FAIL syntax: %s\n' "${f#"$ROOT"/}"; fail=1; fi
+done
+for t in test_arguments.sh test_destinations.sh test_filenames.sh test_logging.sh test_downloads.sh test_package.sh; do
+  if bash "$ROOT/tests/$t"; then printf 'PASS %s\n' "$t"; else printf 'FAIL %s\n' "$t"; fail=1; fi
+done
+exit "$fail"

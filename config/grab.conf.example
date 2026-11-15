@@ -1,0 +1,19 @@
+# Copy to ~/.config/grab/grab.conf. This is trusted shell configuration.
+# Do not use a configuration file downloaded from an untrusted source.
+# GRAB_DEFAULT_DIR="$HOME/storage/shared/Download"
+# GRAB_CONNECT_TIMEOUT=20
+# GRAB_TIMEOUT=600
+# GRAB_RETRIES=2
+# GRAB_RETRY_DELAY=2
+# GRAB_MAX_RETRY_DELAY=20
+# GRAB_USER_AGENT='grab/0.1.0 (Termux; curl)'
+# GRAB_COLLISION_POLICY=unique  # unique or fail
+# GRAB_LOG_DIR="$HOME/.local/state/grab/logs"
+# GRAB_LOG_MAX_BYTES=1048576
+# GRAB_LOG_LINES=100
+# GRAB_MIRROR_DEPTH=2
+# GRAB_MIRROR_RATE=1
+# GRAB_MIRROR_DOMAINS=example.org
+# GRAB_YTDLP_PATH=yt-dlp
+# GRAB_FFMPEG_PATH=ffmpeg
+# GRAB_WGET_PATH=wget

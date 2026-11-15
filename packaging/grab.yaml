@@ -1,0 +1,56 @@
+control:
+  Package: grab
+  Version: 1.2.0
+  Architecture: all
+  Maintainer: Johnathon Brock Mattson-McCarty 
+    <crypto_code_weaver_syndicate@proton.me>
+  Section: net
+  Priority: optional
+  Depends: bash, curl, coreutils, grep, sed, gawk
+  Description: |-
+    GRAB command-line download manager for Termux.
+     Modular Bash downloader with Android shared-storage destinations,
+     persistent logs, and optional media and website tools.
+installation_prefix: /data/data/com.termux/files/usr
+data_files:
+  bin/grab:
+    source: bin/grab
+    set_shebang: '#!/data/data/com.termux/files/usr/bin/bash'
+  lib/grab/logging.sh:
+    source: lib/logging.sh
+  lib/grab/validation.sh:
+    source: lib/validation.sh
+  lib/grab/config.sh:
+    source: lib/config.sh
+  lib/grab/destinations.sh:
+    source: lib/destinations.sh
+  lib/grab/filenames.sh:
+    source: lib/filenames.sh
+  lib/grab/http.sh:
+    source: lib/http.sh
+  lib/grab/downloader.sh:
+    source: lib/downloader.sh
+  lib/grab/media.sh:
+    source: lib/media.sh
+  lib/grab/pages.sh:
+    source: lib/pages.sh
+  lib/grab/site_mirror.sh:
+    source: lib/site_mirror.sh
+  lib/grab/reporting.sh:
+    source: lib/reporting.sh
+  lib/grab/arguments.sh:
+    source: lib/arguments.sh
+  share/man/man1/grab.1:
+    source: man/grab.1
+  share/doc/grab/README.md:
+    source: README.md
+  share/doc/grab/USAGE.md:
+    source: docs/USAGE.md
+  share/doc/grab/CONFIGURATION.md:
+    source: docs/CONFIGURATION.md
+  share/doc/grab/TROUBLESHOOTING.md:
+    source: docs/TROUBLESHOOTING.md
+  share/doc/grab/ARCHITECTURE.md:
+    source: docs/ARCHITECTURE.md
+  share/doc/grab/grab.conf.example:
+    source: config/grab.conf.example

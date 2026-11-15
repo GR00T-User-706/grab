@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if ! command -v python3 >/dev/null 2>&1; then printf 'SKIP: local HTTP integration requires optional python3 test helper\n'; exit 0; fi
+TMP=$(mktemp -d); PORTFILE="$TMP/port"; mkdir -p "$TMP/home"
+cleanup() { [[ -n "${SPID:-}" ]] && kill "$SPID" 2>/dev/null || true; rm -rf "$TMP"; }
+trap cleanup EXIT
+GRAB_TEST_PORT_FILE="$PORTFILE" python3 "$ROOT/tests/http_fixture.py" >"$TMP/server.log" 2>&1 & SPID=$!
+for _ in {1..50}; do [[ -s "$PORTFILE" ]] && break; sleep 0.1; done
+[[ -s "$PORTFILE" ]] || { cat "$TMP/server.log" >&2; exit 1; }
+port=$(cat "$PORTFILE")
+run_grab() { HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/home/config" XDG_STATE_HOME="$TMP/home/state" bash "$ROOT/bin/grab" "$@"; }
+run_grab --output "$TMP/out" --filename fixture.txt "http://127.0.0.1:$port/file"
+cmp "$TMP/out/fixture.txt" <(printf 'grab integration fixture\n')
+# A media extension before query parameters must be recognized as direct.
+run_grab --video --output "$TMP/out" --filename signed.mp4 "http://127.0.0.1:$port/file.mp4?token=test&expires=123"
+test -s "$TMP/out/signed.mp4"
+# --force-direct bypasses media extraction for extensionless signed URLs.
+run_grab --force-direct --video --output "$TMP/out" --filename forced.mp4 "http://127.0.0.1:$port/file?token=test&expires=123"
+test -s "$TMP/out/forced.mp4"
+if run_grab --force-direct --output "$TMP/out" "http://127.0.0.1:$port/file" >/dev/null 2>&1; then
+  printf 'expected --force-direct to require --video or --audio\n' >&2
+  exit 1
+fi
+run_grab --output "$TMP/out" --filename fixture.txt "http://127.0.0.1:$port/file" >/dev/null
+test -f "$TMP/out/fixture (1).txt"
+run_grab --output "$TMP/out" --filename fixture.txt --overwrite "http://127.0.0.1:$port/file" >/dev/null
+if run_grab --output "$TMP/out" "http://127.0.0.1:$port/missing"; then printf 'expected HTTP 404 failure\n' >&2; exit 1; fi
+HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/home/config" XDG_STATE_HOME="$TMP/home/state" bash "$ROOT/bin/grab" --errors | grep -q 'ERROR'
+printf 'HTTP integration passed: successful download, collision, explicit overwrite, HTTP 404, error log.\n'
