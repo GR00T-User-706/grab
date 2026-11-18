@@ -1,5 +1,5 @@
 control:
-  Package: grab
+  Package: grab-cli
   Version: 1.2.0
   Architecture: all
   Maintainer: Johnathon Brock Mattson-McCarty 
