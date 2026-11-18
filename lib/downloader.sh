@@ -30,6 +30,7 @@ download_generic() {
     mv -- "$tmpfile" "$final" || { rm -rf -- "$tmpdir"; return 74; }
     local bytes; bytes=$(wc -c < "$final" | tr -d ' ')
     if [[ "${GRAB_QUIET:-0}" != 1 ]]; then printf 'Downloaded: %s (%s bytes, HTTP %s)\n' "$final" "$bytes" "$status"; fi
+    notify_download_success "$name" "$bytes" "$final"
     log_event INFO "$type" "$url" "$outdir" "$name" "$status" 0 "$retries" success "bytes=$bytes effective=$(sanitize_url "$effective")"
     rm -rf -- "$tmpdir"; return 0
   else
