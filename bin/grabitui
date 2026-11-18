@@ -251,8 +251,8 @@ class ConfigurationScreen(BackScreen):
                 severity="error",
             )
             return
-        editor = os.environ.get("EDITOR") or os.environ.get("VISUAL") or "nano"
-        subprocess.run([editor, os.path.expanduser("~/.config/grab/grab.conf")], check=False)
+        with self.app.suspend():
+            subprocess.run([GRAB, "--config"], check=False)
         self.on_mount()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
