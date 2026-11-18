@@ -1,6 +1,6 @@
 control:
   Package: grab
-  Version: 1.2.0
+  Version: 1.2.1
   Architecture: all
   Maintainer: Johnathon Brock Mattson-McCarty 
     <crypto_code_weaver_syndicate@proton.me>
