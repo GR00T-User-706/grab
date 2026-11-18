@@ -9,7 +9,7 @@ control:
   Depends: grab-cli, python
   Description: |-
     GRABITUI terminal user interface for GRAB.
-     Curses frontend for the grab-cli downloader with storage,
+     Textual frontend for the grab-cli downloader with storage,
      destination, configuration, diagnostics, and log controls.
 installation_prefix: /data/data/com.termux/files/usr
 data_files:
