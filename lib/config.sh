@@ -2,7 +2,7 @@ CONFIG_FILE="${GRAB_CONFIG_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/grab/grab.con
 
 config_defaults() {
   GRAB_STORAGE_PRIMARY="/storage/emulated/0"
-  GRAB_STORAGE_SDCARD="/storage/0189-0080"
+  GRAB_STORAGE_SDCARD=""
   GRAB_STORAGE_TERMUX="$HOME"
   GRAB_STORAGE_DEFAULT="primary"
 
@@ -21,7 +21,7 @@ config_defaults() {
   GRAB_RETRIES=2
   GRAB_RETRY_DELAY=2
   GRAB_MAX_RETRY_DELAY=20
-  GRAB_USER_AGENT='grab/1.2.0 (Termux; curl)'
+  GRAB_USER_AGENT='grab (Termux; curl)'
   GRAB_COLLISION_POLICY=unique
   GRAB_LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/grab/logs"
   GRAB_LOG_MAX_BYTES=1048576
@@ -129,9 +129,13 @@ config_validate() {
   case "$GRAB_STORAGE_DEFAULT" in primary|internal|sdcard|termux) ;; *)
     printf 'grab: storage.default must be primary, internal, sdcard, or termux\n' >&2; return 2;;
   esac
-  for d in "$GRAB_STORAGE_PRIMARY" "$GRAB_STORAGE_SDCARD" "$GRAB_STORAGE_TERMUX" "$GRAB_LOG_DIR"; do
+  for d in "$GRAB_STORAGE_PRIMARY" "$GRAB_STORAGE_TERMUX" "$GRAB_LOG_DIR"; do
     [[ "$d" == /* ]] || { printf 'grab: configured root must be absolute: %s\n' "$d" >&2; return 2; }
   done
+  [[ -z "$GRAB_STORAGE_SDCARD" || "$GRAB_STORAGE_SDCARD" == /* ]] || {
+    printf 'grab: configured microSD root must be absolute or blank: %s\n' "$GRAB_STORAGE_SDCARD" >&2
+    return 2
+  }
   for d in "$GRAB_DEFAULT_DIR" "$GRAB_DEST_VIDEO" "$GRAB_DEST_AUDIO" "$GRAB_DEST_IMAGE" "$GRAB_DEST_DOCUMENT" "$GRAB_DEST_PAGE" "$GRAB_DEST_SITE" "$GRAB_DEST_SCRIPT" "$GRAB_DEST_ARCHIVE"; do
     [[ "$d" != *$'\n'* && "$d" != *$'\r'* ]] || { printf 'grab: invalid destination: %s\n' "$d" >&2; return 2; }
   done
@@ -165,7 +169,7 @@ config_write_default() {
 
 [storage]
 primary=/storage/emulated/0
-sdcard=/storage/0189-0080
+sdcard=
 termux=$HOME
 default=primary
 
@@ -190,7 +194,7 @@ delay=2
 max_delay=20
 
 [user]
-user_agent=grab/1.2.0 (Termux; curl)
+user_agent=grab (Termux; curl)
 collision_policy=unique
 
 [logs]
