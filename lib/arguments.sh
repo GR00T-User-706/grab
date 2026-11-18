@@ -8,7 +8,7 @@ grab_main() {
       case "$arg" in
         --) endopts=1; continue;;
         --help|-h) print_help; return 0;;
-        --version) cat "${LIB_DIR%/lib/grab}/VERSION" 2>/dev/null || printf '1.2.0\n'; return 0;;
+        --version) cat "${LIB_DIR%/lib/grab}/VERSION" 2>/dev/null || printf 'unknown\n'; return 0;;
         --check) op=check; continue;;
         --logs) op=logs; continue;;
         --errors) op=errors; continue;;
