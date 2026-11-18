@@ -39,6 +39,12 @@ Configuration: `~/.config/grab/grab.conf`. Run `grab --config` to create/edit th
 
 Downloaded scripts are never executed and files are not automatically extracted. Do not run scripts or open downloaded files without inspecting them. HTTP status and metadata do not prove content is safe. Direct `curl` downloads do not extract streaming platforms. For video/audio URLs not recognized as direct files, extraction depends on `yt-dlp` and the platform's permitted access. Use `--force-direct` with `--video` or `--audio` to skip `yt-dlp` and attempt a direct `curl` download, including for signed URLs without a recognizable extension. Website mirroring depends on `wget`, respects robots.txt, uses configured bounds, and cannot guarantee complete mirroring. TLS verification remains enabled by default.
 
+## GRABITUI
+
+The optional `grabitui` package provides a curses frontend over `grab-cli`. It collects download type, storage root, URL, filename, and destination choices while leaving the actual download behavior in the CLI.
+
+Install the `grabitui` package alongside `grab-cli`, then run `grabitui`.
+
 ## Testing
 
 Run `tests/run-tests.sh`. Use ShellCheck when available. Local HTTP integration, actual package building, clean installation, and uninstall tests must be performed in a compatible Termux environment; results must not be inferred from syntax checks alone.
