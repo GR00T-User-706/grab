@@ -44,8 +44,8 @@ _config_trim() {
 
 _config_unquote_expand() {
   local v="$(_config_trim "$1")"
-  [[ "$v" == \"*\" && "$v" == *\" ]] && v="${v:1:${#v}-2}"
-  [[ "$v" == \'*\' && "$v" == *\' ]] && v="${v:1:${#v}-2}"
+  [[ "$v" == \"* && "$v" == *\" ]] && v="${v:1:${#v}-2}"
+  [[ "$v" == \'*' && "$v" == *\' ]] && v="${v:1:${#v}-2}"
   v="${v//\$HOME/$HOME}"
   v="${v//\$\{HOME\}/$HOME}"
   [[ "$v" == ~/* ]] && v="$HOME/${v#~/}"
@@ -96,7 +96,7 @@ config_parse_file() {
   while IFS= read -r line || [[ -n "$line" ]]; do
     ((lineno++))
     line="$(_config_trim "$line")"
-    [[ -z "$line" || "$line" == #* || "$line" == ;* ]] && continue
+    [[ -z "$line" || "$line" == '#'* || "$line" == ';'* ]] && continue
     if [[ "$line" =~ ^\[([a-zA-Z0-9_.-]+)\]$ ]]; then
       section="${BASH_REMATCH[1]}"
       continue
