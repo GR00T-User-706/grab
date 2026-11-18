@@ -10,7 +10,7 @@ GRAB is a modular Bash downloader designed for Termux on Android. It uses `curl`
 
 ## Build and install
 
-Use a Termux build environment with `termux-create-package`. From the project root, build the package directly with `termux-create-package ./packaging/grab.yaml`. Then install the generated `grab_1.2.0_all.deb` with `apt install ./grab_0.1.0_all.deb`.
+Use a Termux build environment with `termux-create-package`. From the project root, build the package directly with `termux-create-package ./packaging/grab.yaml`. Then install the generated `grab-cli_1.2.0_all.deb` with `apt install ./grab_0.1.0_all.deb`.
 
 ## Quick start
 
