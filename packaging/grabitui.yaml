@@ -16,5 +16,7 @@ data_files:
   bin/grabitui:
     source: bin/grabitui
     set_shebang: '#!/data/data/com.termux/files/usr/bin/python'
+  share/man/man1/grabitui.1:
+    source: man/grabitui.1
   share/doc/grabitui/README.md:
     source: docs/GRABITUI.md
