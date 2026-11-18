@@ -1,4 +1,4 @@
-.TH GRAB 1 "2026-11-17" "grab 1.2.0" "User Commands"
+.TH GRAB 1 "2026-11-17" "grab" "User Commands"
 .SH NAME
 grab \- modular Bash downloader for Termux
 .SH SYNOPSIS
@@ -12,8 +12,7 @@ GRAB downloads HTTP and HTTPS resources using curl. Downloaded content is not ex
 Android internal storage is the default root:
 .I /storage/emulated/0
 .br
-The configured microSD root defaults to:
-.I /storage/0189-0080
+The microSD root is configurable and intentionally has no device-specific default.
 .br
 Termux private storage is:
 .I $HOME
@@ -25,7 +24,7 @@ Select internal, sdcard, or termux storage.
 Select Android internal storage.
 .TP
 .B --sdcard
-Select the configured microSD storage.
+Select the configured microSD storage. It must be configured before use.
 .TP
 .B --termux-storage
 Select Termux private storage.
@@ -82,11 +81,12 @@ grab --storage sdcard --image 'https://example.org/photo.webp'
 grab --termux-storage --script 'https://example.org/setup.sh'
 grab --page 'https://example.org/' --filename index.html
 grab --dry-run --script 'https://example.org/setup.sh'
-grab --force-direct --video 'https://example.org/video?token=abc'
 .fi
 .SH SECURITY
 Never execute downloaded scripts without inspecting them. The configuration file uses plain key=value settings and is not sourced as shell code. TLS verification is enabled by default.
 .SH NOTIFICATIONS
 If termux-notification is installed, GRAB sends best-effort completion and failure notifications. The command is optional and downloads continue if it is unavailable.
+.SH VERSIONING
+Project versioning is maintained by SemVer Forge. The man page does not embed a device-specific or manually maintained project version.
 .SH EXIT STATUS
 Zero indicates success. Nonzero indicates usage, configuration, dependency, destination, or transfer failure. Transfer failures may preserve curl exit codes.
