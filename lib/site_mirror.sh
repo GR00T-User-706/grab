@@ -7,6 +7,7 @@ handle_site_mirror() {
   [[ -n "$domain" ]] || { printf 'grab: cannot determine mirror domain from URL\n' >&2; return 2; }
   if [[ "$dry" == 1 ]]; then printf 'DRY RUN: %s --mirror --level=%s --domains=%s -> %s\n' "$GRAB_WGET_PATH" "$GRAB_MIRROR_DEPTH" "$domain" "$(sanitize_url "$url")" "$outdir"; return 0; fi
   local -a args=(--mirror --level="$GRAB_MIRROR_DEPTH" --wait="$GRAB_MIRROR_RATE" --random-wait --no-parent --directory-prefix="$outdir" --domains="$domain" --execute robots=on --)
-  "$GRAB_WGET_PATH" "${args[@]}" "$url" || { printf 'grab: website mirroring failed; inspect wget output and logs\n' >&2; log_event ERROR site "$url" "$outdir" '' '' '' 0 failed 'wget mirror failed'; return 1; }
+  "$GRAB_WGET_PATH" "${args[@]}" "$url" || { printf 'grab: website mirroring failed; inspect wget output and logs\n' >&2; log_event ERROR site "$url" "$outdir" '' '' '' 0 failed 'wget mirror failed'; notify_operation_failure "Site mirror" "wget mirror failed"; return 1; }
   log_event INFO site "$url" "$outdir" '' '' '' 0 success 'wget mirror completed; completeness is not guaranteed'
+  notify_operation_success "Site mirror finished" "$domain -> $outdir"
 }
