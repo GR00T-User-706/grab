@@ -1,10 +1,11 @@
 # GRAB configuration. Plain key=value format.
 # Android internal storage is the primary destination.
+# Set sdcard to your device's current removable-storage mount.
 # Paths may use $HOME.
 
 [storage]
 primary=/storage/emulated/0
-sdcard=/storage/0189-0080
+sdcard=
 termux=$HOME
 default=primary
 
@@ -29,7 +30,7 @@ delay=2
 max_delay=20
 
 [user]
-user_agent=grab/1.2.0 (Termux; curl)
+user_agent=grab (Termux; curl)
 collision_policy=unique
 
 [logs]
