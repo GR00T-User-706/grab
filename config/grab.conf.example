@@ -1,19 +1,48 @@
-# Copy to ~/.config/grab/grab.conf. This is trusted shell configuration.
-# Do not use a configuration file downloaded from an untrusted source.
-# GRAB_DEFAULT_DIR="$HOME/storage/shared/Download"
-# GRAB_CONNECT_TIMEOUT=20
-# GRAB_TIMEOUT=600
-# GRAB_RETRIES=2
-# GRAB_RETRY_DELAY=2
-# GRAB_MAX_RETRY_DELAY=20
-# GRAB_USER_AGENT='grab/0.1.0 (Termux; curl)'
-# GRAB_COLLISION_POLICY=unique  # unique or fail
-# GRAB_LOG_DIR="$HOME/.local/state/grab/logs"
-# GRAB_LOG_MAX_BYTES=1048576
-# GRAB_LOG_LINES=100
-# GRAB_MIRROR_DEPTH=2
-# GRAB_MIRROR_RATE=1
-# GRAB_MIRROR_DOMAINS=example.org
-# GRAB_YTDLP_PATH=yt-dlp
-# GRAB_FFMPEG_PATH=ffmpeg
-# GRAB_WGET_PATH=wget
+# GRAB configuration. Plain key=value format.
+# Android internal storage is the primary destination.
+# Paths may use $HOME.
+
+[storage]
+primary=/storage/emulated/0
+sdcard=/storage/0189-0080
+termux=$HOME
+default=primary
+
+[destination]
+generic=Download
+video=Movies
+audio=Music
+image=Pictures
+document=Documents
+page=Download/Pages
+site=Download/Sites
+script=Download/Scripts
+archive=Download/Archives
+
+[timeout]
+connect=20
+total=600
+
+[retry]
+count=2
+delay=2
+max_delay=20
+
+[user]
+user_agent=grab/1.2.0 (Termux; curl)
+collision_policy=unique
+
+[logs]
+directory=$HOME/.local/state/grab/logs
+max_bytes=1048576
+lines=100
+
+[mirror]
+depth=2
+rate=1
+domains=
+
+[tools]
+ytdlp=yt-dlp
+ffmpeg=ffmpeg
+wget=wget
