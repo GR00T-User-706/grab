@@ -11,3 +11,5 @@ All notable changes to GRAB are documented here.
 - Added `grab --config` to create/edit the configuration file and `grab --config-show` to inspect effective settings.
 - Added optional, best-effort `termux-notification` integration for download, media, and site-mirror completion/failure events.
 - Added configuration documentation for Android storage roots and the configurable microSD mount path.
+- Split the package identity into `grab-cli` and added the `grabitui` curses frontend package.
+- Added `docs/GRABITUI.md` documenting the frontend boundary.
