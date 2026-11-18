@@ -2,7 +2,7 @@ control:
   Package: grab-cli
   Replaces: grab
   Conflicts: grab
-  Version: 1.3.0
+  Version: 1.4.0
   Architecture: all
   Maintainer: Johnathon Brock Mattson-McCarty 
     <crypto_code_weaver_syndicate@proton.me>

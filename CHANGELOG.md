@@ -1,5 +1,42 @@
 # Changelog
 
+## [1.4.0]
+
+### Features
+
+- replace curses frontend with Textual UI (8b5ebe4a)
+
+### Fixes
+
+- require a configured microSD default (b65cf7af)
+- avoid stale fallback version (cd163088)
+- identify Textual runtime correctly (58674050)
+- delegate configuration editing to grab-cli (49e5ce6a)
+- remove device-specific storage identifiers (1b771cd3)
+- remove device-specific storage identifiers (c3fde855)
+- remove device-specific storage identifiers (07dbb663)
+- remove device-specific storage identifiers (f4da92f2)
+- remove device-specific storage identifiers (3cc29828)
+- remove device-specific storage identifiers (8e2ac9f8)
+- remove device-specific storage identifiers (6f51ec98)
+- remove device-specific storage identifiers (284b1f31)
+- reject unconfigured removable storage (bd1f7945)
+- remove device-specific storage defaults (67ea34eb)
+- remove device-specific storage defaults (ba588d10)
+- fixed a build file conflict issue in the metadata file. (22d319a6)
+
+### Documentation
+
+- document both command man pages (c83ae11c)
+- add grabitui man page (0e82a1e0)
+
+### Maintenance
+
+- validate Python frontend syntax (47e6b44f)
+- compare version output with VERSION (beda39c1)
+- cover unconfigured removable storage (5b66ba68)
+
+
 ## [1.3.0]
 
 ### Features
