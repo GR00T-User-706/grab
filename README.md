@@ -25,7 +25,7 @@ grab --logs
 grab --errors
 ```
 
-See [Usage](docs/USAGE.md), [Configuration](docs/CONFIGURATION.md), [Troubleshooting](docs/TROUBLESHOOTING.md), and [Architecture](docs/ARCHITECTURE.md). A man page is provided as `man/grab.1`.
+See [Usage](docs/USAGE.md), [Configuration](docs/CONFIGURATION.md), [Troubleshooting](docs/TROUBLESHOOTING.md), and [Architecture](docs/ARCHITECTURE.md). Man pages are provided as `man/grab.1` and `man/grabitui.1`.
 
 ## Destinations
 
