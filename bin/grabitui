@@ -183,13 +183,13 @@ class DownloadScreen(BackScreen):
 
 
 class OutputScreen(BackScreen):
-    title = "Output"
+    screen_title = "Output"
     command = ()
 
     def compose(self) -> ComposeResult:
         yield Header()
         with VerticalScroll():
-            yield Static(self.title, classes="screen-title")
+            yield Static(self.screen_title, classes="screen-title")
             yield Static("Loading...", id="output")
             yield self.back_button()
         yield Footer()
@@ -206,17 +206,17 @@ class OutputScreen(BackScreen):
 
 
 class DestinationsScreen(OutputScreen):
-    title = "Configured Destinations"
+    screen_title = "Configured Destinations"
     command = ("--list-destinations",)
 
 
 class DiagnosticsScreen(OutputScreen):
-    title = "Diagnostics"
+    screen_title = "Diagnostics"
     command = ("--check",)
 
 
 class LogsScreen(OutputScreen):
-    title = "Logs"
+    screen_title = "Logs"
     command = ("--logs",)
 
 
