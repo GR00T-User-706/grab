@@ -10,7 +10,7 @@ GRAB is a modular Bash downloader designed for Termux on Android. It uses `curl`
 
 ## Build and install
 
-Use a Termux build environment with `termux-create-package`. From the project root, build the package directly with `termux-create-package ./packaging/grab.yaml`. Then install the generated `grab_0.1.0_all.deb` with `apt install ./grab_0.1.0_all.deb`.
+Use a Termux build environment with `termux-create-package`. From the project root, build the package directly with `termux-create-package ./packaging/grab.yaml`. Then install the generated `grab_1.2.0_all.deb` with `apt install ./grab_0.1.0_all.deb`.
 
 ## Quick start
 
@@ -29,11 +29,11 @@ See [Usage](docs/USAGE.md), [Configuration](docs/CONFIGURATION.md), [Troubleshoo
 
 ## Destinations
 
-Generic: `Download`; video: `Movies`; audio: `Music`; images: `Pictures`; documents: `Documents`; pages: `Download/Pages`; mirrors: `Download/Sites`; scripts: `Download/Scripts`; archives: `Download/Archives`. Paths are configurable.
+Android internal storage is the primary root: `/storage/emulated/0`. The configured microSD root is `/storage/0189-0080`, and Termux private storage is `$HOME`. Select storage with `--storage internal|sdcard|termux`, or use `--output` for an explicit directory. Type destinations default to `Download`, `Movies`, `Music`, `Pictures`, `Documents`, `Download/Pages`, `Download/Sites`, `Download/Scripts`, and `Download/Archives` respectively.
 
 ## Logs and configuration
 
-Configuration: `~/.config/grab/grab.conf`. Logs default to `~/.local/state/grab/logs/`. Logs rotate at the configured size limit. Use `grab --clear-logs` to clear only GRAB's own current and rotated log files.
+Configuration: `~/.config/grab/grab.conf`. Run `grab --config` to create/edit the human-readable configuration file, or `grab --config-show` to inspect it. Logs default to `~/.local/state/grab/logs/`. Logs rotate at the configured size limit. If `termux-notification` is installed, GRAB sends useful success/failure notifications without making the command a dependency.
 
 ## Security and limitations
 
@@ -49,4 +49,4 @@ The CLI uses conventional nonzero statuses for usage, unavailable dependency, tr
 
 ## Version and license
 
-Version: 0.1.0. License selection is pending maintainer approval; no license grant is implied by this source archive.
+Version: 1.2.0. License selection is pending maintainer approval; no license grant is implied by this source archive.
