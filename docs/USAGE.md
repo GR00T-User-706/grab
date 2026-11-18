@@ -13,7 +13,7 @@ Examples:
 
 ```bash
 grab 'https://example.org/archive.zip'
-grab --image 'https://example.org/photo.webp' --output "$HOME/storage/shared/Pictures"
+grab --image 'https://example.org/photo.webp' --output "/storage/emulated/0/Pictures"
 grab --page 'https://example.org/' --filename index.html
 grab --dry-run --script 'https://example.org/setup.sh'
 grab -- 'https://example.org/file?download=1&token=abc'
