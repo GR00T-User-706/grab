@@ -136,6 +136,10 @@ config_validate() {
     printf 'grab: configured microSD root must be absolute or blank: %s\n' "$GRAB_STORAGE_SDCARD" >&2
     return 2
   }
+  if [[ "$GRAB_STORAGE_DEFAULT" == sdcard && -z "$GRAB_STORAGE_SDCARD" ]]; then
+    printf 'grab: storage.default=sdcard requires storage.sdcard to be configured\n' >&2
+    return 2
+  fi
   for d in "$GRAB_DEFAULT_DIR" "$GRAB_DEST_VIDEO" "$GRAB_DEST_AUDIO" "$GRAB_DEST_IMAGE" "$GRAB_DEST_DOCUMENT" "$GRAB_DEST_PAGE" "$GRAB_DEST_SITE" "$GRAB_DEST_SCRIPT" "$GRAB_DEST_ARCHIVE"; do
     [[ "$d" != *$'\n'* && "$d" != *$'\r'* ]] || { printf 'grab: invalid destination: %s\n' "$d" >&2; return 2; }
   done
