@@ -2,8 +2,7 @@ control:
   Package: grab-cli
   Version: 1.2.0
   Architecture: all
-  Maintainer: Johnathon Brock Mattson-McCarty 
-    <crypto_code_weaver_syndicate@proton.me>
+  Maintainer: "Johnathon Brock Mattson-McCarty <crypto_code_weaver_syndicate@proton.me>"
   Section: net
   Priority: optional
   Depends: bash, curl, coreutils, grep, sed, gawk
