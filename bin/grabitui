@@ -117,8 +117,10 @@ def configuration(stdscr):
          "Press e to edit, any other key returns")
     key = stdscr.getch()
     if key in (ord("e"), ord("E")):
+        curses.endwin()
         subprocess.run([GRAB, "--config"], check=False)
         stdscr.clear()
+        stdscr.refresh()
 
 
 def diagnostics(stdscr):
