@@ -14,10 +14,11 @@ config_write_default
 config_load
 [[ "$GRAB_STORAGE_DEFAULT" == primary ]]
 [[ "$GRAB_STORAGE_PRIMARY" == /storage/emulated/0 ]]
+[[ -z "$GRAB_STORAGE_SDCARD" ]]
 [[ "$GRAB_STORAGE_TERMUX" == "$HOME" ]]
 [[ "$(destination_for_type script)" == /storage/emulated/0/Download/Scripts ]]
 
-sed -i 's#default=primary#default=termux#; s#sdcard=/storage/0189-0080#sdcard=/storage/test-card#' "$GRAB_CONFIG_FILE"
+sed -i 's#default=primary#default=termux#; s#^sdcard=.*#sdcard=/storage/test-card#' "$GRAB_CONFIG_FILE"
 config_load
 [[ "$GRAB_STORAGE_DEFAULT" == termux ]]
 [[ "$GRAB_STORAGE_SDCARD" == /storage/test-card ]]
