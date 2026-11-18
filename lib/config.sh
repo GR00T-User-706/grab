@@ -76,8 +76,8 @@ _config_apply_key() {
     retry.count) GRAB_RETRIES="$val";;
     retry.delay) GRAB_RETRY_DELAY="$val";;
     retry.max_delay) GRAB_MAX_RETRY_DELAY="$val";;
-    user_agent) GRAB_USER_AGENT="$val";;
-    collision_policy) GRAB_COLLISION_POLICY="$val";;
+    user.user_agent|user_agent) GRAB_USER_AGENT="$val";;
+    user.collision_policy|collision_policy) GRAB_COLLISION_POLICY="$val";;
     logs.directory) GRAB_LOG_DIR="$val";;
     logs.max_bytes) GRAB_LOG_MAX_BYTES="$val";;
     logs.lines) GRAB_LOG_LINES="$val";;
