@@ -25,6 +25,7 @@ download_generic() {
     if [[ "$type" != page && -s "$tmpfile" ]] && head -c 256 "$tmpfile" | grep -Eiq '<!doctype[[:space:]]+html|<html([[:space:]>])'; then
       printf 'grab: response looks like HTML, not the requested file; preserving no output\n' >&2
       log_event ERROR "$type" "$url" "$outdir" "$name" "$status" 0 "$retries" failed 'unexpected HTML response'
+      notify_download_failure "$name" 65 'unexpected HTML response'
       rm -rf -- "$tmpdir"; return 65
     fi
     mv -- "$tmpfile" "$final" || { rm -rf -- "$tmpdir"; return 74; }
