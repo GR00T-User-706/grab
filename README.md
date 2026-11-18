@@ -10,7 +10,7 @@ GRAB is a modular Bash downloader designed for Termux on Android. It uses `curl`
 
 ## Build and install
 
-Use a Termux build environment with `termux-create-package`. From the project root, build the package directly with `termux-create-package ./packaging/grab.yaml`. Then install the generated `grab-cli_1.2.0_all.deb` with `apt install ./grab-cli_1.2.0_all.deb`.
+Use a Termux build environment with `termux-create-package`. From the project root, build the package directly with `termux-create-package ./packaging/grab.yaml`. Then install the generated `grab-cli_*.deb` with `apt install ./grab-cli_*.deb`.
 
 ## Quick start
 
@@ -29,7 +29,7 @@ See [Usage](docs/USAGE.md), [Configuration](docs/CONFIGURATION.md), [Troubleshoo
 
 ## Destinations
 
-Android internal storage is the primary root: `/storage/emulated/0`. The configured microSD root is `/storage/0189-0080`, and Termux private storage is `$HOME`. Select storage with `--storage internal|sdcard|termux`, or use `--output` for an explicit directory. Type destinations default to `Download`, `Movies`, `Music`, `Pictures`, `Documents`, `Download/Pages`, `Download/Sites`, `Download/Scripts`, and `Download/Archives` respectively.
+Android internal storage is the primary root: `/storage/emulated/0`. The microSD root is configurable and has no device-specific default. Termux private storage is `$HOME`. Select storage with `--storage internal|sdcard|termux`, or use `--output` for an explicit directory. Type destinations default to `Download`, `Movies`, `Music`, `Pictures`, `Documents`, `Download/Pages`, `Download/Sites`, `Download/Scripts`, and `Download/Archives` respectively.
 
 ## Logs and configuration
 
@@ -41,7 +41,7 @@ Downloaded scripts are never executed and files are not automatically extracted.
 
 ## GRABITUI
 
-The optional `grabitui` package provides a curses frontend over `grab-cli`. It collects download type, storage root, URL, filename, and destination choices while leaving the actual download behavior in the CLI.
+The optional `grabitui` package provides a Textual frontend over `grab-cli`. It collects download type, storage root, URL, filename, and destination choices while leaving the actual download behavior in the CLI. Textual is a runtime dependency and must be installed in the target Python environment.
 
 Install the `grabitui` package alongside `grab-cli`, then run `grabitui`.
 
@@ -55,4 +55,4 @@ The CLI uses conventional nonzero statuses for usage, unavailable dependency, tr
 
 ## Version and license
 
-Version: 1.2.0. License selection is pending maintainer approval; no license grant is implied by this source archive.
+Versioning is maintained by SemVer Forge. License selection is pending maintainer approval; no license grant is implied by this source archive.
