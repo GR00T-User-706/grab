@@ -7,7 +7,7 @@ grab --check
 grab --logs
 ```
 
-Types: `--generic`, `--video`, `--audio`, `--image`, `--document`, `--page`, `--site`, `--script`, `--archive`. The default is generic. Use one type selector only.
+Types: `--generic`, `--video`, `--audio`, `--image`, `--document`, `--page`, `--site`, `--script`, `--archive`. The default is generic. Use one type selector only. Storage roots are `internal` (the default), `sdcard`, and `termux`.
 
 Examples:
 
