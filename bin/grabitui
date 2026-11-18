@@ -292,13 +292,14 @@ class GrabITUI(App):
     CSS = """
     Screen {
         padding: 1 2;
+        align: center top;
     }
 
     #main-menu {
         width: 60;
         max-width: 90%;
         height: auto;
-        margin: 2 auto;
+        margin: 2 0;
     }
 
     #title {
