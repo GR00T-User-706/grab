@@ -1,164 +1,346 @@
 #!/data/data/com.termux/files/usr/bin/python
-"""grabitui: a thin curses frontend for the GRAB CLI.
+"""Textual frontend for the GRAB CLI."""
 
-The downloader remains in grab-cli. This interface only collects choices
-and invokes the existing CLI so CLI behavior stays authoritative.
-"""
-import curses
 import os
 import subprocess
-import textwrap
+import sys
+
+try:
+    from textual.app import App, ComposeResult
+    from textual.containers import Container, Horizontal, VerticalScroll
+    from textual.screen import Screen
+    from textual.widgets import Button, Footer, Header, Input, Select, Static
+except ImportError:
+    print(
+        "grabitui: Textual is required. Install it with: "
+        "python -m pip install textual",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
 
 GRAB = os.environ.get("GRAB_BIN", "grab")
-TYPES = ["generic", "video", "audio", "image", "document", "page", "site", "script", "archive"]
-STORAGE = [("internal", "Android internal", "/storage/emulated/0"),
-           ("sdcard", "microSD", "configured mount"),
-           ("termux", "Termux private", os.path.expanduser("~"))]
+
+TYPES = [
+    ("Generic", "generic"),
+    ("Video", "video"),
+    ("Audio", "audio"),
+    ("Image", "image"),
+    ("Document", "document"),
+    ("Page", "page"),
+    ("Site", "site"),
+    ("Script", "script"),
+    ("Archive", "archive"),
+]
+
+STORAGE = [
+    ("Android internal", "internal"),
+    ("microSD", "sdcard"),
+    ("Termux private", "termux"),
+]
 
 
 def run_grab(args):
     try:
-        p = subprocess.run([GRAB, *args], text=True, stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT, timeout=None)
-        return p.returncode, p.stdout
+        return subprocess.run(
+            [GRAB, *args],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            check=False,
+        )
     except FileNotFoundError:
-        return 127, "grabitui: grab-cli is not installed or 'grab' is not on PATH."
-    except Exception as exc:
-        return 1, f"grabitui: {exc}"
+        return subprocess.CompletedProcess(
+            [GRAB, *args],
+            127,
+            "grabitui: grab-cli is not installed or 'grab' is not on PATH.\n",
+        )
+    except OSError as exc:
+        return subprocess.CompletedProcess(
+            [GRAB, *args],
+            1,
+            f"grabitui: unable to start grab: {exc}\n",
+        )
 
 
-def draw(stdscr, title, lines, footer="Press any key"):
-    stdscr.erase()
-    h, w = stdscr.getmaxyx()
-    stdscr.addnstr(0, 0, f" GRABITUI | {title} ", max(1, w - 1), curses.A_REVERSE)
-    y = 2
-    for line in lines:
-        for wrapped in textwrap.wrap(str(line), max(1, w - 4)) or [""]:
-            if y >= h - 2:
-                break
-            stdscr.addnstr(y, 2, wrapped, max(1, w - 4))
-            y += 1
-        if y >= h - 2:
-            break
-    stdscr.addnstr(h - 1, 0, f" {footer} ", max(1, w - 1), curses.A_REVERSE)
-    stdscr.refresh()
+class MainScreen(Screen):
+    BINDINGS = [("escape", "quit", "Quit")]
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with Container(id="main-menu"):
+            yield Static("GRABITUI", id="title")
+            yield Static(
+                "Terminal frontend for the grab-cli downloader. "
+                "The CLI remains authoritative for all download behavior.",
+                id="subtitle",
+            )
+            yield Button("New Download", id="new-download", variant="primary")
+            yield Button("Destinations", id="destinations")
+            yield Button("Configuration", id="configuration")
+            yield Button("Diagnostics", id="diagnostics")
+            yield Button("Logs", id="logs")
+            yield Button("Quit", id="quit")
+        yield Footer()
+
+    def action_quit(self) -> None:
+        self.app.exit()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        actions = {
+            "new-download": DownloadScreen,
+            "destinations": DestinationsScreen,
+            "configuration": ConfigurationScreen,
+            "diagnostics": DiagnosticsScreen,
+            "logs": LogsScreen,
+        }
+        if event.button.id in actions:
+            self.app.push_screen(actions[event.button.id]())
+        elif event.button.id == "quit":
+            self.app.exit()
 
 
-def prompt(stdscr, label, default=""):
-    curses.echo()
-    h, w = stdscr.getmaxyx()
-    stdscr.addnstr(h - 2, 0, f"{label} [{default}]: " if default else f"{label}: ",
-                   max(1, w - 1))
-    value = stdscr.getstr(h - 1, 0).decode(errors="replace").strip()
-    curses.noecho()
-    return value or default
+class BackScreen(Screen):
+    BINDINGS = [("escape", "back", "Back")]
+
+    def action_back(self) -> None:
+        self.app.pop_screen()
+
+    def back_button(self) -> Button:
+        return Button("Back", id="back")
 
 
-def choose(stdscr, title, options):
-    idx = 0
-    while True:
-        lines = [f"{i + 1}. {name}" for i, name in enumerate(options)]
-        draw(stdscr, title, lines, "Up/Down or number, Enter selects, q cancels")
-        key = stdscr.getch()
-        if key in (ord("q"), ord("Q"), 27):
-            return None
-        if key in (curses.KEY_UP, ord("k")):
-            idx = (idx - 1) % len(options)
-        elif key in (curses.KEY_DOWN, ord("j")):
-            idx = (idx + 1) % len(options)
-        elif key in (10, 13):
-            return idx
-        elif ord("1") <= key <= ord("9"):
-            n = key - ord("1") - 1
-            if 0 <= n < len(options):
-                return n
+class DownloadScreen(BackScreen):
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static("New Download", classes="screen-title")
+            yield Static("Download type")
+            yield Select(
+                [(label, value) for label, value in TYPES],
+                value="generic",
+                id="type",
+            )
+            yield Static("Storage")
+            yield Select(
+                [(label, value) for label, value in STORAGE],
+                value="internal",
+                id="storage",
+            )
+            yield Static("URL")
+            yield Input(placeholder="https://example.org/file.zip", id="url")
+            yield Static("Filename (optional)")
+            yield Input(
+                placeholder="Leave blank for automatic naming",
+                id="filename",
+            )
+            yield Static("Output directory (optional)")
+            yield Input(
+                placeholder="Leave blank for the configured destination",
+                id="output",
+            )
+            with Horizontal(classes="actions"):
+                yield Button("Download", id="download", variant="primary")
+                yield self.back_button()
+        yield Footer()
 
-
-def new_download(stdscr):
-    type_idx = choose(stdscr, "Download type", TYPES)
-    if type_idx is None:
-        return
-    storage_idx = choose(stdscr, "Storage root", [x[1] for x in STORAGE])
-    if storage_idx is None:
-        return
-
-    draw(stdscr, "New Download", ["Enter the URL. GRAB will handle the actual download."])
-    url = prompt(stdscr, "URL")
-    if not url:
-        return
-
-    draw(stdscr, "New Download", ["Optional filename. Leave blank for automatic naming."])
-    filename = prompt(stdscr, "Filename")
-    draw(stdscr, "New Download", ["Optional custom output directory. Leave blank for configured destination."])
-    output = prompt(stdscr, "Output directory")
-
-    args = ["--type", TYPES[type_idx], "--storage", STORAGE[storage_idx][0]]
-    if filename:
-        args += ["--filename", filename]
-    if output:
-        args += ["--output", output]
-    args += [url]
-
-    rc, out = run_grab(args)
-    lines = [f"Exit status: {rc}", ""] + out.splitlines()
-    draw(stdscr, "Result", lines, "Press any key to return")
-    stdscr.getch()
-
-
-def destinations(stdscr):
-    rc, out = run_grab(["--list-destinations"])
-    draw(stdscr, "Destinations", [f"Exit status: {rc}", ""] + out.splitlines())
-    stdscr.getch()
-
-
-def configuration(stdscr):
-    rc, out = run_grab(["--config-show"])
-    draw(stdscr, "Configuration", [f"Exit status: {rc}", ""] + out.splitlines(),
-         "Press e to edit, any other key returns")
-    key = stdscr.getch()
-    if key in (ord("e"), ord("E")):
-        curses.endwin()
-        subprocess.run([GRAB, "--config"], check=False)
-        stdscr.clear()
-        stdscr.refresh()
-
-
-def diagnostics(stdscr):
-    rc, out = run_grab(["--check"])
-    draw(stdscr, "Diagnostics", [f"Exit status: {rc}", ""] + out.splitlines())
-    stdscr.getch()
-
-
-def logs(stdscr):
-    rc, out = run_grab(["--logs"])
-    draw(stdscr, "Logs", [f"Exit status: {rc}", ""] + out.splitlines() or ["No log output."])
-    stdscr.getch()
-
-
-def main(stdscr):
-    curses.curs_set(0)
-    while True:
-        choice = choose(stdscr, "Main Menu", [
-            "New Download",
-            "Destinations",
-            "Configuration",
-            "Diagnostics",
-            "Logs",
-            "Quit",
-        ])
-        if choice is None or choice == 5:
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
             return
-        if choice == 0:
-            new_download(stdscr)
-        elif choice == 1:
-            destinations(stdscr)
-        elif choice == 2:
-            configuration(stdscr)
-        elif choice == 3:
-            diagnostics(stdscr)
-        elif choice == 4:
-            logs(stdscr)
+        if event.button.id != "download":
+            return
+
+        url = self.query_one("#url", Input).value.strip()
+        if not url:
+            self.notify("URL is required.", severity="error")
+            return
+
+        type_value = self.query_one("#type", Select).value
+        storage_value = self.query_one("#storage", Select).value
+        filename = self.query_one("#filename", Input).value.strip()
+        output = self.query_one("#output", Input).value.strip()
+
+        args = [
+            "--type",
+            str(type_value),
+            "--storage",
+            str(storage_value),
+        ]
+        if filename:
+            args += ["--filename", filename]
+        if output:
+            args += ["--output", output]
+        args.append(url)
+
+        result = run_grab(args)
+        self.app.push_screen(
+            ResultScreen(
+                "Download Result",
+                result.stdout or "(no output)",
+                result.returncode,
+            )
+        )
+
+
+class OutputScreen(BackScreen):
+    title = "Output"
+    command = ()
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static(self.title, classes="screen-title")
+            yield Static("Loading...", id="output")
+            yield self.back_button()
+        yield Footer()
+
+    def on_mount(self) -> None:
+        result = run_grab(list(self.command))
+        self.query_one("#output", Static).update(
+            f"Exit status: {result.returncode}\n\n{result.stdout or '(no output)'}"
+        )
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
+
+
+class DestinationsScreen(OutputScreen):
+    title = "Configured Destinations"
+    command = ("--list-destinations",)
+
+
+class DiagnosticsScreen(OutputScreen):
+    title = "Diagnostics"
+    command = ("--check",)
+
+
+class LogsScreen(OutputScreen):
+    title = "Logs"
+    command = ("--logs",)
+
+
+class ConfigurationScreen(BackScreen):
+    BINDINGS = [
+        ("escape", "back", "Back"),
+        ("e", "edit", "Edit"),
+    ]
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static("Configuration", classes="screen-title")
+            yield Static("Loading...", id="configuration-output")
+            with Horizontal(classes="actions"):
+                yield Button("Edit Configuration", id="edit", variant="primary")
+                yield self.back_button()
+        yield Footer()
+
+    def on_mount(self) -> None:
+        result = run_grab(["--config-show"])
+        self.query_one("#configuration-output", Static).update(
+            f"Exit status: {result.returncode}\n\n"
+            f"{result.stdout or '(no output)'}"
+        )
+
+    def action_edit(self) -> None:
+        result = run_grab(["--config-show"])
+        if result.returncode != 0:
+            self.notify(
+                "Unable to read the GRAB configuration.",
+                severity="error",
+            )
+            return
+        editor = os.environ.get("EDITOR") or os.environ.get("VISUAL") or "nano"
+        subprocess.run([editor, os.path.expanduser("~/.config/grab/grab.conf")], check=False)
+        self.on_mount()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
+        elif event.button.id == "edit":
+            self.action_edit()
+
+
+class ResultScreen(BackScreen):
+    def __init__(self, title: str, output: str, returncode: int) -> None:
+        super().__init__()
+        self.result_title = title
+        self.output = output
+        self.returncode = returncode
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static(self.result_title, classes="screen-title")
+            yield Static(
+                f"Exit status: {self.returncode}\n\n{self.output}",
+                id="result",
+            )
+            yield self.back_button()
+        yield Footer()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
+
+
+class GrabITUI(App):
+    TITLE = "GRABITUI"
+    SUB_TITLE = "GRAB terminal user interface"
+
+    CSS = """
+    Screen {
+        padding: 1 2;
+    }
+
+    #main-menu {
+        width: 60;
+        max-width: 90%;
+        height: auto;
+        margin: 2 auto;
+    }
+
+    #title {
+        content-align: center middle;
+        text-style: bold;
+        margin-bottom: 1;
+    }
+
+    #subtitle {
+        content-align: center middle;
+        margin-bottom: 2;
+    }
+
+    Button {
+        width: 100%;
+        margin: 1 0;
+    }
+
+    .screen-title {
+        text-style: bold;
+        margin-bottom: 1;
+    }
+
+    Input, Select {
+        width: 100%;
+        margin-bottom: 1;
+    }
+
+    .actions {
+        height: auto;
+        margin-top: 1;
+    }
+
+    .actions Button {
+        width: auto;
+        margin-right: 1;
+    }
+    """
+
+    def on_mount(self) -> None:
+        self.push_screen(MainScreen())
 
 
 if __name__ == "__main__":
-    curses.wrapper(main)
+    GrabITUI().run()
