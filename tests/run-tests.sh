@@ -8,4 +8,10 @@ done
 for t in test_arguments.sh test_config.sh test_destinations.sh test_filenames.sh test_logging.sh test_downloads.sh test_package.sh; do
   if bash "$ROOT/tests/$t"; then printf 'PASS %s\n' "$t"; else printf 'FAIL %s\n' "$t"; fail=1; fi
 done
+if python -c 'import ast, pathlib; ast.parse(pathlib.Path("'"$ROOT/bin/grabitui"'").read_text())'; then
+  printf 'PASS syntax: bin/grabitui\n'
+else
+  printf 'FAIL syntax: bin/grabitui\n'
+  fail=1
+fi
 exit "$fail"
