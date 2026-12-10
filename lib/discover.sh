@@ -57,4 +57,70 @@ discover_candidates() {
   while IFS= read -r raw; do
     resolved="$(discover_resolve_url "$page_url" "$raw")" || continue
     [[ "$resolved" == http://* || "$resolved" == https://* ]] || continue
-    [[ "$resolved" != *Z)léÍÁ…”éut¨utñð½¹Ñ¥¹Õ”(€€€ml€ˆ‘É•Í½±Ù•ˆ€ôô€ˆ‘Á…•}ÕÉ°ˆut€˜˜½¹Ñ¥¹Õ”(€€€ml€µ¸€ˆ‘íÍ••¹l‘É•Í½±Ù•‘tèµôˆut€˜˜½¹Ñ¥¹Õ”(€€€Í••¹l‘É•Í½±Ù•‘tôÄ(€€€­¥¹ôˆ¡‘¥Í½Ù•É}±…ÍÍ¥™å}ÕÉ°€ˆ‘É•Í½±Ù•ˆ¤ˆ(€€€€ ¡½Õ¹Ð¬ôÄ¤¤(€€€ÁÉ¥¹Ñ˜€œ•ÍqÐ•ÍqÐ•Íq¸œ€ˆ‘½Õ¹Ðˆ€ˆ‘­¥¹ˆ€ˆ‘É•Í½±Ù•ˆ(€€€¥˜€  ½Õ¹Ð€øô€ÈÀÀ€¤¤ìÑ¡•¸‰É•…¬ì™¤(€‘½¹”€ð€ð¡‘¥Í½Ù•É}•áÑÉ…Ñ}±¥¹­Ì€ˆ‘¡Ñµ±}™¥±”ˆ¤(€É•ÑÕÉ¸€À)ô()‘¥Í½Ù•É}±¥ÍÐ ¤ì(€±½…°ÕÉ°ôˆÄˆÑµÁ‘¥È¡Ñµ°¡•…‘•ÉÌÍÑ…ÑÕÌ•™™•Ñ¥Ù”ÑåÁ”(€Ù…±¥‘…Ñ•}ÕÉ°€ˆ‘ÕÉ°ˆñðÉ•ÑÕÉ¸€È(€ÑµÁ‘¥Èô¡µ­Ñ•µÀ€µ€ˆ‘íQ5A%Hè´½ÑµÁô½É…ˆµ‘¥Í½Ù•È¹aaaaa`ˆ¤ñðÉ•ÑÕÉ¸€ÜÌ(€¡Ñµ°ôˆ‘ÑµÁ‘¥È½Á…”ˆì¡•…‘•ÉÌôˆ‘ÑµÁ‘¥È½¡•…‘•ÉÌˆìÍÑ…ÑÕÌôˆ‘ÑµÁ‘¥È½ÍÑ…ÑÕÌˆì•™™•Ñ¥Ù”ôˆ‘ÑµÁ‘¥È½•™™•Ñ¥Ù”ˆ(€±½…°‘½Ý¹±½…‘}ÉŒôÀ(€¡ÑÑÁ}‘½Ý¹±½…€ˆ‘ÕÉ°ˆ€ˆ‘¡Ñµ°ˆ€ˆ‘¡•…‘•ÉÌˆ€ˆ‘ÍÑ…ÑÕÌˆ€ˆ‘•™™•Ñ¥Ù”ˆ€ø½‘•Ø½¹Õ±°ñð‘½Ý¹±½…‘}ÉŒôü(€¥˜€  ‘½Ý¹±½…‘}ÉŒ€„ô€À€¤¤ìÑ¡•¸É´€µÉ˜€´´€ˆ‘ÑµÁ‘¥ÈˆìÉ•ÑÕÉ¸€ˆ‘‘½Ý¹±½…‘}ÉŒˆì™¤(€±½…°¡Ñµ±}‰åÑ•Ìì¡Ñµ±}‰åÑ•Ìô¡ÝŒ€µŒ€ð€ˆ‘¡Ñµ°ˆðÑÈ€µ€œ€œ¤(€¥˜€  ¡Ñµ±}‰åÑ•Ì€ø€ÄÀÐàÔÜØÀ€¤¤ìÑ¡•¸ÁÉ¥¹Ñ˜€É…ˆè‘¥Í½Ù•ÉäÁ…”•á••‘ÌÑ¡”€ÄÀ5¥¥¹ÍÁ•Ñ¥½¸±¥µ¥Ñq¸œ€ø˜ÈìÉ´€µÉ˜€´´€ˆ‘ÑµÁ‘¥ÈˆìÉ•ÑÕÉ¸€ØÔì™¤(€ÑåÁ”ô¡…Ý¬€Ñ½±½Ý•È À¤ø€½y½¹Ñ•¹ÐµÑåÁ”è¼íÍÕˆ ½ymxét¨émléÍÁ…”éut¨¼°€ˆˆ¤ìÍÕˆ ½qÈ¼°€ˆˆ¤ìÙ…±Õ”ôÁô9íÁÉ¥¹ÐÑ½±½Ý•È¡Ù…±Õ”¥ôœ€ˆ‘¡•…‘•ÉÌˆ¤(€¥˜ml€ˆ‘ÑåÁ”ˆ€„ô€©Ñ•áÐ½¡Ñµ°¨€˜˜€ˆ‘ÑåÁ”ˆ€„ô€©…ÁÁ±¥…Ñ¥½¸½á¡Ñµ°­áµ°¨ut€˜˜€„¡•…€µŒ€ÔÄÈ€ˆ‘¡Ñµ°ˆðÉ•À€µ¥Ä€œð…‘½ÑåÁ•mléÍÁ…”éut­¡Ñµ±ðñ¡Ñµ°¡mléÍÁ…”étùt¤œìÑ¡•¸(€€€ÁÉ¥¹Ñ˜€É…ˆè‘¥Í½Ù•ÉäÑ…É•Ð‘¥¹½ÐÉ•ÑÕÉ¸…¸!Q50Á…”€ •Ì¥q¸œ€ˆ‘íÑåÁ”èµÕ¹­¹½Ý¸½¹Ñ•¹ÐÑåÁ•ôˆ€ø˜È(€€€É´€µÉ˜€´´€ˆ‘ÑµÁ‘¥ÈˆìÉ•ÑÕÉ¸€ØÔ(€™¤(€‘¥Í½Ù•É}…¹‘¥‘…Ñ•Ì€ˆ¡…Ð€ˆ‘•™™•Ñ¥Ù”ˆ¤ˆ€ˆ‘¡Ñµ°ˆ(€±½…°ÉŒôüìÉ´€µÉ˜€´´€ˆ‘ÑµÁ‘¥ÈˆìÉ•ÑÕÉ¸€ˆ‘ÉŒˆ)ô()‘¥Í½Ù•É}ÉÕ¸ ¤ì(€±½…°ÕÉ°ôˆÄˆÍÑ½É…”ôˆÈˆ½ÕÑÁÕÐôˆÌˆÉ½ÝÌ¡½¥”½¹™¥É´¥¹‘•à­¥¹…¹‘¥‘…Ñ”½Õ¹ÐôÀÉŒôÀ(€±½…°€µ„Í•±•Ñ•ô ¤(€É½ÝÌô¡‘¥Í½Ù•É}±¥ÍÐ€ˆ‘ÕÉ°ˆ¤ñðÉ•ÑÕÉ¸€ü(€¥˜ml€µè€ˆ‘É½ÝÌˆutìÑ¡•¸ÁÉ¥¹Ñ˜€9¼‘½Ý¹±½…‘…‰±”±¥¹­ÌÝ•É”‘¥Í½Ù•É•¹q¸œìÉ•ÑÕÉ¸€Àì™¤(€ÁÉ¥¹Ñ˜€¥Í½Ù•É•…¹‘¥‘…Ñ•Ìéq¸œ(€ÁÉ¥¹Ñ˜€œ•Íq¸œ€ˆ‘É½ÝÌˆðÝ¡¥±”%LôqÐœÉ•…€µÈ¥¹‘•à­¥¹…¹‘¥‘…Ñ”ì‘¼ÁÉ¥¹Ñ˜€œ€€•Ì¤€”´åÌ€•Íq¸œ€ˆ‘¥¹‘•àˆ€ˆ‘­¥¹ˆ€ˆ‘…¹‘¥‘…Ñ”ˆì‘½¹”(€ÁÉ¥¹Ñ˜€M•±•Ð…¹‘¥‘…Ñ”¹Õµ‰•ÉÌÍ•Á…É…Ñ•‰ä½µµ…Ì°„™½È…±°°½È¸Ñ¼…¹•°è€œ(€%LôÉ•…€µÈ¡½¥”ñðÉ•ÑÕÉ¸€À(€ml€µ¸€ˆ‘¡½¥”ˆ€˜˜€ˆ‘¡½¥”ˆ€„ô¸€˜˜€ˆ‘¡½¥”ˆ€„ô8utñðìÁÉ¥¹Ñ˜€¥Í½Ù•Éä…¹•±±•ì¹½Ñ¡¥¹œ‘½Ý¹±½…‘•¹q¸œìÉ•ÑÕÉ¸€Àìô(€¥˜ml€ˆ‘¡½¥”ˆ€ôô„ñð€ˆ‘¡½¥”ˆ€ôôutìÑ¡•¸½Õ¹Ðô¡ÁÉ¥¹Ñ˜€œ•Íq¸œ€ˆ‘É½ÝÌˆðÝŒ€µ°ðÑÈ€µ€œ€œ¤(€•±Í”(€€€±½…°Ñ½­•¸(€€€%Lôœ°œÉ•…€µÈ€µ„Í•±•Ñ•€ððð€ˆ‘¡½¥”ˆ(€€€™½ÈÑ½­•¸¥¸€ˆ‘íÍ•±•Ñ•‘muôˆì‘¼(€€€€€ml€ˆ‘Ñ½­•¸ˆ€õøylÀ´åt¬utñðìÁÉ¥¹Ñ˜€É…ˆè¥¹Ù…±¥…¹‘¥‘…Ñ”Í•±•Ñ¥½¸è€•Íq¸œ€ˆ‘Ñ½­•¸ˆ€ø˜ÈìÉ•ÑÕÉ¸€Èìô(€€€€€¥˜€„ÁÉ¥¹Ñ˜€œ•Íq¸œ€ˆ‘É½ÝÌˆð…Ý¬€µ€qÐœ€µØ¸ôˆ‘Ñ½­•¸ˆ€œÄôõ¸í™½Õ¹ôÅô9í•á¥Ð€…™½Õ¹‘ôœìÑ¡•¸ÁÉ¥¹Ñ˜€É…ˆè…¹‘¥‘…Ñ”‘½•Ì¹½Ð•á¥ÍÐè€•Íq¸œ€ˆ‘Ñ½­•¸ˆ€ø˜ÈìÉ•ÑÕÉ¸€Èì™¤(€€€€€€ ¡½Õ¹Ð¬ôÄ¤¤(€€€‘½¹”(€™¤(€ÁÉ¥¹Ñ˜€½¹™¥É´‘½Ý¹±½…½˜€•Ì…¹‘¥‘…Ñ”¡Ì¤ümä½9tè€œ€ˆ‘½Õ¹Ðˆ(€%LôÉ•…€µÈ½¹™¥É´ñðÉ•ÑÕÉ¸€À(€ml€ˆ‘½¹™¥É´ˆ€ôôäñð€ˆ‘½¹™¥É´ˆ€ôôdñð€ˆ‘½¹™¥É´ˆ€ôôå•Ìñð€ˆ‘½¹™¥É´ˆ€ôôeLutñðìÁÉ¥¹Ñ˜€½Ý¹±½……¹•±±•ì¹½Ñ¡¥¹œ‘½Ý¹±½…‘•¹q¸œìÉ•ÑÕÉ¸€Àìô(€Ý¡¥±”%LôqÐœÉ•…€µÈ¥¹‘•à­¥¹…¹‘¥‘…Ñ”ì‘¼(€€€±½…°Í•±•Ñ•‘}™±…œôÀÑ½­•¸(€€€¥˜ml€ˆ‘¡½¥”ˆ€ôô„ñð€ˆ‘¡½¥”ˆ€ôôutìÑ¡•¸Í•±•Ñ•‘}™±…œôÄ(€€€•±Í”™½ÈÑ½­•¸¥¸€ˆ‘íÍ•±•Ñ•‘muôˆì‘¼ml€ˆ‘Ñ½­•¸ˆ€ôô€ˆ‘¥¹‘•àˆut€˜˜Í•±•Ñ•‘}™±…œôÄì‘½¹”ì™¤(€€€€  Í•±•Ñ•‘}™±…œ€¤¤ñð½¹Ñ¥¹Õ”(€€€±½…°€µ„…ÉÌô ´µÑåÁ”€ˆ‘­¥¹ˆ¤(€€€ml€µ¸€ˆ‘ÍÑ½É…”ˆut€˜˜…ÉÌ¬ô ´µÍÑ½É…”€ˆ‘ÍÑ½É…”ˆ¤(€€€ml€µ¸€ˆ‘½ÕÑÁÕÐˆut€˜˜…ÉÌ¬ô ´µ½ÕÑÁÕÐ€ˆ‘½ÕÑÁÕÐˆ¤(€€€…ÉÌ¬ô ˆ‘…¹‘¥‘…Ñ”ˆ¤(€€€É…‰}µ…¥¸€ˆ‘í…ÉÍmuôˆñðÉŒôü(€‘½¹”€ððð€ˆ‘É½ÝÌˆ(€É•ÑÕÉ¸€ˆ‘ÉŒˆ)ô(
+    [[ "$resolved" != *[[:space:]]* ]] || continue
+    [[ "$resolved" == "$page_url" ]] && continue
+    [[ -n "${seen[$resolved]:-}" ]] && continue
+    seen[$resolved]=1
+    kind="$(discover_classify_url "$resolved")"
+    ((count+=1))
+    printf '%s\t%s\t%s\n' "$count" "$kind" "$resolved"
+    if (( count >= 200 )); then break; fi
+  done < <(discover_extract_links "$html_file")
+  return 0
+}
+
+discover_list() {
+  local url="$1" tmpdir html headers status effective ctype
+  validate_url "$url" || return 2
+  tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/grab-discover.XXXXXX") || return 73
+  html="$tmpdir/page"; headers="$tmpdir/headers"; status="$tmpdir/status"; effective="$tmpdir/effective"
+  local download_rc=0
+  http_download "$url" "$html" "$headers" "$status" "$effective" >/dev/null || download_rc=$?
+  if (( download_rc != 0 )); then rm -rf -- "$tmpdir"; return "$download_rc"; fi
+  local html_bytes; html_bytes=$(wc -c < "$html" | tr -d ' ')
+  if (( html_bytes > 10485760 )); then printf 'grab: discovery page exceeds the 10 MiB inspection limit\n' >&2; rm -rf -- "$tmpdir"; return 65; fi
+  ctype=$(awk 'tolower($0) ~ /^content-type:/ {sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); value=$0} END{print tolower(value)}' "$headers")
+  if [[ "$ctype" != *text/html* && "$ctype" != *application/xhtml+xml* ]] && ! head -c 512 "$html" | grep -Eiq '<!doctype[[:space:]]+html|<html([[:space:]>])'; then
+    printf 'grab: discovery target did not return an HTML page (%s)\n' "${ctype:-unknown content type}" >&2
+    rm -rf -- "$tmpdir"; return 65
+  fi
+  discover_candidates "$(cat "$effective")" "$html"
+  local rc=$?; rm -rf -- "$tmpdir"; return "$rc"
+}
+
+discover_run() {
+  local url="$1" storage="$2" output="$3" rows choice confirm index kind candidate count=0 rc=0
+  local -a selected=()
+  rows=$(discover_list "$url") || return $?
+  if [[ -z "$rows" ]]; then printf 'No downloadable links were discovered.\n'; return 0; fi
+  printf 'Discovered candidates:\n'
+  printf '%s\n' "$rows" | while IFS=$'\t' read -r index kind candidate; do printf '  %s) %-9s %s\n' "$index" "$kind" "$candidate"; done
+  printf 'Select candidate numbers separated by commas, a for all, or n to cancel: '
+  IFS= read -r choice || return 0
+  [[ -n "$choice" && "$choice" != n && "$choice" != N ]] || { printf 'Discovery cancelled; nothing downloaded.\n'; return 0; }
+  if [[ "$choice" == a || "$choice" == A ]]; then count=$(printf '%s\n' "$rows" | wc -l | tr -d ' ')
+  else
+    local token
+    IFS=',' read -r -a selected <<< "$choice"
+    for token in "${selected[@]}"; do
+      [[ "$token" =~ ^[0-9]+$ ]] || { printf 'grab: invalid candidate selection: %s\n' "$token" >&2; return 2; }
+      if ! printf '%s\n' "$rows" | awk -F '\t' -v n="$token" '$1==n {found=1} END{exit !found}'; then printf 'grab: candidate does not exist: %s\n' "$token" >&2; return 2; fi
+      ((count+=1))
+    done
+  fi
+  printf 'Confirm download of %s candidate(s)? [y/N]: ' "$count"
+  IFS= read -r confirm || return 0
+  [[ "$confirm" == y || "$confirm" == Y || "$confirm" == yes || "$confirm" == YES ]] || { printf 'Download cancelled; nothing downloaded.\n'; return 0; }
+  while IFS=$'\t' read -r index kind candidate; do
+    local selected_flag=0 token
+    if [[ "$choice" == a || "$choice" == A ]]; then selected_flag=1
+    else for token in "${selected[@]}"; do [[ "$token" == "$index" ]] && selected_flag=1; done; fi
+    (( selected_flag )) || continue
+    local -a args=(--type "$kind")
+    [[ -n "$storage" ]] && args+=(--storage "$storage")
+    [[ -n "$output" ]] && args+=(--output "$output")
+    args+=("$candidate")
+    grab_main "${args[@]}" || rc=$?
+  done <<< "$rows"
+  return "$rc"
+}
