@@ -8,7 +8,7 @@ GRABITUI is an interactive frontend for the GRAB command-line downloader. It col
 .B grab
 command.
 .PP
-GRABITUI does not implement a separate downloader.
+GRABITUI does not implement a separate downloader. Discovery and downloads are delegated to the GRAB CLI.
 .SH REQUIREMENTS
 GRABITUI requires Python 3.9 or newer and the Textual Python package.
 .PP
@@ -20,6 +20,9 @@ python -m pip install textual
 .TP
 .B New Download
 Select download type, storage root, URL, filename, and optional output directory.
+.TP
+.B Discovery
+Inspect one HTML page, review candidate links, select one candidate, and explicitly choose Download Selected. Discovery itself does not download candidates.
 .TP
 .B Destinations
 Display the destinations configured by GRAB.

@@ -13,6 +13,19 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Disposition', 'attachment; filename="fixture.txt"')
         self.end_headers()
     def do_GET(self):
+        if self.path == '/page':
+            body = b'''<!doctype html><html><body>
+            <a href="file.zip">archive</a>
+            <img src='/image.png'>
+            <a href=../docs/readme.pdf>document</a>
+            <a href="mailto:person@example.org">mail</a>
+            <a href="javascript:void(0)">script</a>
+            <a href="//cdn.example.org/video.mp4">video</a>
+            </body></html>'''
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers(); self.wfile.write(body); return
         if self.path == '/missing':
             self.send_response(404); self.send_header('Content-Type', 'text/plain'); self.end_headers(); self.wfile.write(b'not found'); return
         body = b'grab integration fixture\n'

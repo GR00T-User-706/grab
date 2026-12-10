@@ -42,6 +42,8 @@ data_files:
     source: lib/site_mirror.sh
   lib/grab/reporting.sh:
     source: lib/reporting.sh
+  lib/grab/discover.sh:
+    source: lib/discover.sh
   lib/grab/arguments.sh:
     source: lib/arguments.sh
   share/man/man1/grab.1:

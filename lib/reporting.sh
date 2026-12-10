@@ -22,6 +22,8 @@ Options:
       --config-show      Show effective configuration and sources
       --list-types       List supported types
       --list-destinations Show configured destinations
+      --discover URL       Find links on an HTML page and ask before downloading
+      --discover-list URL  Print discovered candidates as TSV for frontends
   -h, --help             Show help
       --version          Show version
       --check            Check runtime tools and storage readiness

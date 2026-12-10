@@ -59,3 +59,8 @@ Configuration editing is delegated to grab --config, so GRAB's CLI remains the a
 ## CLI boundary
 
 Scripts and automation should continue using grab directly. GRABITUI is an interactive frontend and does not replace the CLI.
+
+
+## Discovery
+
+The Discovery screen accepts one page URL and asks the CLI to inspect that page. GRABITUI displays the discovered candidates and their detected types. The user selects one candidate and explicitly presses Download Selected. The screen does not start downloads during discovery; all transfers still run through the grab CLI.

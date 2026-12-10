@@ -17,6 +17,8 @@ grab_main() {
         --config-show) op=config; continue;;
         --list-types) op=types; continue;;
         --list-destinations) op=destinations; continue;;
+        --discover) op=discover; continue;;
+        --discover-list) op=discover-list; continue;;
         --storage)
           (($#)) || { printf 'grab: --storage requires internal, sdcard, or termux\n' >&2; return 2; }
           storage="$1"; shift; continue;;
@@ -49,6 +51,15 @@ grab_main() {
     config-edit) config_edit; return $?;;
     types) print_types; return $?;;
     destinations) list_destinations; return $?;;
+    discover)
+      [[ -n "$url" ]] || { printf 'grab: --discover requires a page URL\n' >&2; return 2; }
+      case "$storage" in ''|primary|internal|sdcard|termux) ;; *) printf 'grab: unsupported storage: %s\n' "$storage" >&2; return 2;; esac
+      if [[ -n "$storage" ]]; then GRAB_STORAGE_DEFAULT="$storage"; fi
+      if [[ -n "$output" && "$output" != /* ]]; then output="$PWD/$output"; fi
+      discover_run "$url" "$storage" "$output"; return $?;;
+    discover-list)
+      [[ -n "$url" ]] || { printf 'grab: --discover-list requires a page URL\n' >&2; return 2; }
+      discover_list "$url"; return $?;;
   esac
 
   [[ -n "$url" ]] || { printf 'grab: missing URL\nUse --help for usage.\n' >&2; return 2; }

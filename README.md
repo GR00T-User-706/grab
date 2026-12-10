@@ -19,6 +19,7 @@ grab 'https://example.org/file.zip'
 grab --video 'https://example.org/video.mp4'
 grab --force-direct --video 'https://example.org/video?token=abc'
 grab --page 'https://example.org/' --filename index.html
+grab --discover 'https://example.org/'
 grab --dry-run --archive 'https://example.org/archive.tar.xz'
 grab --check
 grab --logs
@@ -37,7 +38,7 @@ Configuration: `~/.config/grab/grab.conf`. Run `grab --config` to create/edit th
 
 ## Security and limitations
 
-Downloaded scripts are never executed and files are not automatically extracted. Do not run scripts or open downloaded files without inspecting them. HTTP status and metadata do not prove content is safe. Direct `curl` downloads do not extract streaming platforms. For video/audio URLs not recognized as direct files, extraction depends on `yt-dlp` and the platform's permitted access. Use `--force-direct` with `--video` or `--audio` to skip `yt-dlp` and attempt a direct `curl` download, including for signed URLs without a recognizable extension. Website mirroring depends on `wget`, respects robots.txt, uses configured bounds, and cannot guarantee complete mirroring. TLS verification remains enabled by default.
+Downloaded scripts are never executed and files are not automatically extracted. URL discovery inspects one HTML page, lists candidate links, and requires explicit selection plus a separate confirmation before downloading. It does not recursively crawl linked pages. Do not run scripts or open downloaded files without inspecting them. HTTP status and metadata do not prove content is safe. Direct `curl` downloads do not extract streaming platforms. For video/audio URLs not recognized as direct files, extraction depends on `yt-dlp` and the platform's permitted access. Use `--force-direct` with `--video` or `--audio` to skip `yt-dlp` and attempt a direct `curl` download, including for signed URLs without a recognizable extension. Website mirroring depends on `wget`, respects robots.txt, uses configured bounds, and cannot guarantee complete mirroring. TLS verification remains enabled by default.
 
 ## GRABITUI
 

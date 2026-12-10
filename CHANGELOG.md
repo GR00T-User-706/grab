@@ -99,6 +99,12 @@ All notable changes to GRAB are documented here.
 
 ## [Unreleased]
 
+### Features
+
+- add opt-in single-page URL discovery with candidate selection and a separate download confirmation
+- add a GRABITUI Discovery screen backed by the CLI discovery interface
+
+
 - Added explicit storage roots for Android internal storage, configurable microSD storage, and Termux private storage.
 - Made Android internal storage the default destination root.
 - Added `--storage`, `--internal-storage`, `--sdcard`, and `--termux-storage`.

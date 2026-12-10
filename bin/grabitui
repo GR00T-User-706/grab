@@ -75,6 +75,7 @@ class MainScreen(Screen):
                 id="subtitle",
             )
             yield Button("New Download", id="new-download", variant="primary")
+            yield Button("Discovery", id="discovery")
             yield Button("Destinations", id="destinations")
             yield Button("Configuration", id="configuration")
             yield Button("Diagnostics", id="diagnostics")
@@ -88,6 +89,7 @@ class MainScreen(Screen):
     def on_button_pressed(self, event: Button.Pressed) -> None:
         actions = {
             "new-download": DownloadScreen,
+            "discovery": DiscoveryScreen,
             "destinations": DestinationsScreen,
             "configuration": ConfigurationScreen,
             "diagnostics": DiagnosticsScreen,
@@ -180,6 +182,84 @@ class DownloadScreen(BackScreen):
                 result.returncode,
             )
         )
+
+
+
+class DiscoveryScreen(BackScreen):
+    def __init__(self) -> None:
+        super().__init__()
+        self.candidates = {}
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static("URL Discovery", classes="screen-title")
+            yield Static("Page URL")
+            yield Input(placeholder="https://example.org/", id="discovery-url")
+            yield Static("Storage")
+            yield Select(
+                [(label, value) for label, value in STORAGE],
+                value="internal",
+                id="discovery-storage",
+            )
+            yield Button("Find Links", id="find-links", variant="primary")
+            yield Static("No discovery results loaded.", id="discovery-output")
+            yield Static("Candidate")
+            yield Select([("Run discovery first", "")], value="", id="candidate")
+            with Horizontal(classes="actions"):
+                yield Button("Download Selected", id="download-selected", variant="primary")
+                yield self.back_button()
+        yield Footer()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
+            return
+        if event.button.id == "find-links":
+            url = self.query_one("#discovery-url", Input).value.strip()
+            if not url:
+                self.notify("Page URL is required.", severity="error")
+                return
+            result = run_grab(["--discover-list", url])
+            output = self.query_one("#discovery-output", Static)
+            self.candidates = {}
+            options = []
+            for line in result.stdout.splitlines():
+                parts = line.split("\t", 2)
+                if len(parts) != 3:
+                    continue
+                index, kind, candidate_url = parts
+                self.candidates[index] = (kind, candidate_url)
+                options.append((f"{index} | {kind} | {candidate_url}", index))
+            if result.returncode != 0:
+                output.update(f"Discovery failed (exit {result.returncode}).\n\n{result.stdout}")
+                self.query_one("#candidate", Select).set_options([("No candidates", "")])
+            elif not options:
+                output.update("No candidate links were found. Nothing was downloaded.")
+                self.query_one("#candidate", Select).set_options([("No candidates found", "")])
+            else:
+                output.update(
+                    f"Found {len(options)} candidate(s). Review the list, select one, "
+                    "then press Download Selected. Discovery has not downloaded anything."
+                )
+                self.query_one("#candidate", Select).set_options(options)
+            return
+        if event.button.id == "download-selected":
+            selected = self.query_one("#candidate", Select).value
+            candidate = self.candidates.get(str(selected))
+            if candidate is None:
+                self.notify("Select a discovered candidate first.", severity="error")
+                return
+            kind, candidate_url = candidate
+            storage = self.query_one("#discovery-storage", Select).value
+            result = run_grab(["--type", kind, "--storage", str(storage), candidate_url])
+            self.app.push_screen(
+                ResultScreen(
+                    "Discovery Download Result",
+                    result.stdout or "(no output)",
+                    result.returncode,
+                )
+            )
 
 
 class OutputScreen(BackScreen):

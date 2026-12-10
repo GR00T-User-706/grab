@@ -56,6 +56,12 @@ Permit explicit filename replacement; requires --filename.
 .B --force-direct
 With --video or --audio, skip yt-dlp and attempt a direct curl download.
 .TP
+.B --discover URL
+Inspect one HTML page, display candidate links, and prompt for candidate numbers. A separate confirmation is required before selected downloads begin. No candidates are downloaded by default.
+.TP
+.B --discover-list URL
+Print tab-separated candidate index, type, and URL records for frontends. This mode never downloads candidates.
+.TP
 .B --config
 Create the configuration file when missing and open it in $EDITOR.
 .TP
@@ -80,10 +86,11 @@ grab 'https://example.org/file.zip'
 grab --storage sdcard --image 'https://example.org/photo.webp'
 grab --termux-storage --script 'https://example.org/setup.sh'
 grab --page 'https://example.org/' --filename index.html
+grab --discover 'https://example.org/'
 grab --dry-run --script 'https://example.org/setup.sh'
 .fi
 .SH SECURITY
-Never execute downloaded scripts without inspecting them. The configuration file uses plain key=value settings and is not sourced as shell code. TLS verification is enabled by default.
+Discovery inspects only the supplied HTML page, is limited to 10 MiB and 200 candidates, and requires explicit selection and confirmation before downloads. Downloaded content is never executed. Never execute downloaded scripts without inspecting them. The configuration file uses plain key=value settings and is not sourced as shell code. TLS verification is enabled by default.
 .SH NOTIFICATIONS
 If termux-notification is installed, GRAB sends best-effort completion and failure notifications. The command is optional and downloads continue if it is unavailable.
 .SH VERSIONING
