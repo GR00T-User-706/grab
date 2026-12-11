@@ -52,14 +52,27 @@ def storage_configuration():
         and os.path.isdir(sdcard_path)
         and os.access(sdcard_path, os.W_OK)
     )
+    if configured_default == "sdcard" and not sdcard_available:
+        default_label = "Configured default unavailable (microSD)"
+        default_value = "__unavailable__"
+    else:
+        display_default = {
+            "primary": "internal",
+            "internal": "internal",
+            "sdcard": "microSD",
+            "termux": "termux",
+        }.get(configured_default, configured_default)
+        default_label = f"Use configured default ({display_default})"
+        default_value = "__configured__"
+
     choices = [
-        (f"Use configured default ({configured_default})", "__configured__"),
+        (default_label, default_value),
         ("Android internal", "internal"),
     ]
     if sdcard_available:
         choices.append(("microSD", "sdcard"))
     choices.append(("Termux private", "termux"))
-    return choices, confirm_downloads, sdcard_available, configured_default
+    return choices, confirm_downloads, sdcard_available, configured_default, default_value
 
 
 def run_grab(args):
@@ -161,7 +174,7 @@ class BackScreen(Screen):
                 )
             )
 
-        _, confirm_enabled, _, _ = storage_configuration()
+        _, confirm_enabled, _, _, _ = storage_configuration()
         if confirm_enabled:
             self.app.push_screen(ConfirmScreen(description), run_after_confirmation)
         else:
@@ -177,7 +190,7 @@ class BackScreen(Screen):
 class DownloadScreen(BackScreen):
     def __init__(self) -> None:
         super().__init__()
-        self.storage_options, _, self.sdcard_available, self.configured_default = storage_configuration()
+        self.storage_options, _, self.sdcard_available, self.configured_default, self.storage_default_value = storage_configuration()
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -192,7 +205,7 @@ class DownloadScreen(BackScreen):
             yield Static("Storage")
             yield Select(
                 self.storage_options,
-                value="__configured__",
+                value=self.storage_default_value,
                 id="storage",
             )
             yield Static("URL")
@@ -226,6 +239,12 @@ class DownloadScreen(BackScreen):
 
         type_value = self.query_one("#type", Select).value
         storage_value = self.query_one("#storage", Select).value
+        if storage_value == "__unavailable__":
+            self.notify(
+                "Configured microSD storage is unavailable. Select internal or Termux storage.",
+                severity="error",
+            )
+            return
         filename = self.query_one("#filename", Input).value.strip()
         output = self.query_one("#output", Input).value.strip()
 
@@ -257,7 +276,7 @@ class DiscoveryScreen(BackScreen):
             yield Static("Storage")
             yield Select(
                 self.storage_options,
-                value="__configured__",
+                value=self.storage_default_value,
                 id="discovery-storage",
             )
             yield Button("Find Links", id="find-links", variant="primary")
@@ -310,6 +329,12 @@ class DiscoveryScreen(BackScreen):
                 return
             kind, candidate_url = candidate
             storage = self.query_one("#discovery-storage", Select).value
+            if storage == "__unavailable__":
+                self.notify(
+                    "Configured microSD storage is unavailable. Select internal or Termux storage.",
+                    severity="error",
+                )
+                return
             args = ["--type", kind]
             if storage != "__configured__":
                 args += ["--storage", str(storage)]

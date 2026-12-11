@@ -54,3 +54,6 @@ GRAB configuration file.
 Project versioning is maintained by SemVer Forge.
 .SH EXIT STATUS
 GRABITUI returns a nonzero status when it cannot start because a required runtime dependency is missing or the application cannot be initialized.
+
+.PP
+If the configured default is microSD but its path is not currently an absolute, existing, writable directory, GRABITUI marks that default unavailable and requires another storage root to be selected before submission.

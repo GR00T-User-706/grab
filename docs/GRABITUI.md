@@ -69,3 +69,6 @@ The Discovery screen accepts one page URL and asks the CLI to inspect that page.
 ## Configured storage and confirmation
 
 Both storage selectors start with GRAB's configured default and do not pass a storage override unless the user chooses one. microSD appears as a selectable option only when its configured path is absolute, currently exists, and is writable. When confirmation is enabled, GRABITUI asks for confirmation before a transfer and passes `--yes` to the CLI only after the user confirms.
+
+
+If the configured default is microSD but its path is missing or not writable, the selector marks that default unavailable and blocks submission until another storage root is selected. It never silently falls back to a different destination.

@@ -22,3 +22,7 @@ cp "$ROOT/bin/grab" "$TMP/prefix/bin/grab"
 cp "$ROOT"/lib/*.sh "$TMP/prefix/lib/grab/"
 cp "$ROOT/VERSION" "$TMP/prefix/share/doc/grab/VERSION"
 [[ "$(PREFIX="$TMP/prefix" bash "$TMP/prefix/bin/grab" --version)" == "$(cat "$ROOT/VERSION")" ]]
+
+# An unavailable configured microSD default must be visibly blocked in both forms.
+grep -Fq 'Configured default unavailable (microSD)' "$ROOT/bin/grabitui"
+grep -Fq '__unavailable__' "$ROOT/bin/grabitui"
