@@ -48,6 +48,8 @@ data_files:
     source: lib/arguments.sh
   share/man/man1/grab.1:
     source: man/grab.1
+  share/doc/grab/VERSION:
+    source: VERSION
   share/doc/grab/README.md:
     source: README.md
   share/doc/grab/USAGE.md:
