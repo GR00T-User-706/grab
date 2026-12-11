@@ -1,6 +1,8 @@
 control:
-  Package: grab
-  Version: 1.2.1
+  Package: grab-cli
+  Replaces: grab
+  Conflicts: grab
+  Version: 1.4.0
   Architecture: all
   Maintainer: Johnathon Brock Mattson-McCarty 
     <crypto_code_weaver_syndicate@proton.me>
@@ -9,8 +11,8 @@ control:
   Depends: bash, curl, coreutils, grep, sed, gawk
   Description: |-
     GRAB command-line download manager for Termux.
-     Modular Bash downloader with Android shared-storage destinations,
-     persistent logs, and optional media and website tools.
+     Modular Bash downloader with selectable Android/Termux storage destinations,
+     persistent logs, optional Termux notifications, media, and website tools.
 installation_prefix: /data/data/com.termux/files/usr
 data_files:
   bin/grab:
@@ -30,6 +32,8 @@ data_files:
     source: lib/http.sh
   lib/grab/downloader.sh:
     source: lib/downloader.sh
+  lib/grab/notifications.sh:
+    source: lib/notifications.sh
   lib/grab/media.sh:
     source: lib/media.sh
   lib/grab/pages.sh:
@@ -38,6 +42,8 @@ data_files:
     source: lib/site_mirror.sh
   lib/grab/reporting.sh:
     source: lib/reporting.sh
+  lib/grab/discover.sh:
+    source: lib/discover.sh
   lib/grab/arguments.sh:
     source: lib/arguments.sh
   share/man/man1/grab.1:

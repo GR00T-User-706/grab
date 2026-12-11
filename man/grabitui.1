@@ -1,0 +1,56 @@
+.TH GRABITUI 1 "2026-11-17" "grabitui" "User Commands"
+.SH NAME
+grabitui \- Textual terminal user interface for GRAB
+.SH SYNOPSIS
+.B grabitui
+.SH DESCRIPTION
+GRABITUI is an interactive frontend for the GRAB command-line downloader. It collects download choices and delegates download, destination, configuration, diagnostics, and log operations to the
+.B grab
+command.
+.PP
+GRABITUI does not implement a separate downloader. Discovery and downloads are delegated to the GRAB CLI.
+.SH REQUIREMENTS
+GRABITUI requires Python 3.9 or newer and the Textual Python package.
+.PP
+Install Textual from PyPI when it is not already available:
+.nf
+python -m pip install textual
+.fi
+.SH MENU
+.TP
+.B New Download
+Select download type, storage root, URL, filename, and optional output directory.
+.TP
+.B Discovery
+Inspect one HTML page, review candidate links, select one candidate, and explicitly choose Download Selected. Discovery itself does not download candidates.
+.TP
+.B Destinations
+Display the destinations configured by GRAB.
+.TP
+.B Configuration
+Display effective GRAB configuration and delegate editing to
+.BR grab --config .
+.TP
+.B Diagnostics
+Run
+.BR grab --check .
+.TP
+.B Logs
+Display GRAB logs through the CLI.
+.TP
+.B Quit
+Exit GRABITUI.
+.SH NAVIGATION
+Secondary screens provide a Back action. The Escape key returns to the previous screen.
+.SH STORAGE
+Android internal storage is the default root. The microSD root is device-specific and must be configured in GRAB's configuration before it can be selected. Termux private storage uses the current user's home directory.
+.SH FILES
+.TP
+.I ~/.config/grab/grab.conf
+GRAB configuration file.
+.SH SEE ALSO
+.BR grab (1)
+.SH VERSIONING
+Project versioning is maintained by SemVer Forge.
+.SH EXIT STATUS
+GRABITUI returns a nonzero status when it cannot start because a required runtime dependency is missing or the application cannot be initialized.

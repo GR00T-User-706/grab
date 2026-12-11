@@ -27,5 +27,5 @@ perf = "patch"
 revert = "patch"
 
 [sync]
-targets = [{ type = "yaml", file = "packaging/grab.yaml", key = "control.Version" }]
+targets = [{ type = "yaml", file = "packaging/grab.yaml", key = "control.Version" }, { type = "yaml", file = "packaging/grabitui.yaml", key = "control.Version" }]
 

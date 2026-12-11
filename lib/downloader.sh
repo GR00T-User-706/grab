@@ -25,11 +25,13 @@ download_generic() {
     if [[ "$type" != page && -s "$tmpfile" ]] && head -c 256 "$tmpfile" | grep -Eiq '<!doctype[[:space:]]+html|<html([[:space:]>])'; then
       printf 'grab: response looks like HTML, not the requested file; preserving no output\n' >&2
       log_event ERROR "$type" "$url" "$outdir" "$name" "$status" 0 "$retries" failed 'unexpected HTML response'
+      notify_download_failure "$name" 65 'unexpected HTML response'
       rm -rf -- "$tmpdir"; return 65
     fi
     mv -- "$tmpfile" "$final" || { rm -rf -- "$tmpdir"; return 74; }
     local bytes; bytes=$(wc -c < "$final" | tr -d ' ')
     if [[ "${GRAB_QUIET:-0}" != 1 ]]; then printf 'Downloaded: %s (%s bytes, HTTP %s)\n' "$final" "$bytes" "$status"; fi
+    notify_download_success "$name" "$bytes" "$final"
     log_event INFO "$type" "$url" "$outdir" "$name" "$status" 0 "$retries" success "bytes=$bytes effective=$(sanitize_url "$effective")"
     rm -rf -- "$tmpdir"; return 0
   else

@@ -13,7 +13,7 @@ handle_media() {
         local -a args=(--no-playlist --no-progress --output "$outdir/%(title).180B.%(ext)s")
         if [[ "$type" == audio ]]; then args+=(--extract-audio); fi
         args+=(-- "$url")
-        "$GRAB_YTDLP_PATH" "${args[@]}" || { printf 'grab: yt-dlp failed; see its diagnostics above\n' >&2; return 1; }
+        "$GRAB_YTDLP_PATH" "${args[@]}" || { printf 'grab: yt-dlp failed; see its diagnostics above\n' >&2; notify_operation_failure "Media" "yt-dlp failed"; return 1; }
         log_event INFO "$type" "$url" "$outdir" "$explicit" '' '' 0 success 'yt-dlp completed'
         return 0
       fi

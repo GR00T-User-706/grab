@@ -10,7 +10,7 @@ GRAB is a modular Bash downloader designed for Termux on Android. It uses `curl`
 
 ## Build and install
 
-Use a Termux build environment with `termux-create-package`. From the project root, build the package directly with `termux-create-package ./packaging/grab.yaml`. Then install the generated `grab_0.1.0_all.deb` with `apt install ./grab_0.1.0_all.deb`.
+Use a Termux build environment with `termux-create-package`. From the project root, build the package directly with `termux-create-package ./packaging/grab.yaml`. Then install the generated `grab-cli_*.deb` with `apt install ./grab-cli_*.deb`.
 
 ## Quick start
 
@@ -19,25 +19,32 @@ grab 'https://example.org/file.zip'
 grab --video 'https://example.org/video.mp4'
 grab --force-direct --video 'https://example.org/video?token=abc'
 grab --page 'https://example.org/' --filename index.html
+grab --discover 'https://example.org/'
 grab --dry-run --archive 'https://example.org/archive.tar.xz'
 grab --check
 grab --logs
 grab --errors
 ```
 
-See [Usage](docs/USAGE.md), [Configuration](docs/CONFIGURATION.md), [Troubleshooting](docs/TROUBLESHOOTING.md), and [Architecture](docs/ARCHITECTURE.md). A man page is provided as `man/grab.1`.
+See [Usage](docs/USAGE.md), [Configuration](docs/CONFIGURATION.md), [Troubleshooting](docs/TROUBLESHOOTING.md), and [Architecture](docs/ARCHITECTURE.md). Man pages are provided as `man/grab.1` and `man/grabitui.1`.
 
 ## Destinations
 
-Generic: `Download`; video: `Movies`; audio: `Music`; images: `Pictures`; documents: `Documents`; pages: `Download/Pages`; mirrors: `Download/Sites`; scripts: `Download/Scripts`; archives: `Download/Archives`. Paths are configurable.
+Android internal storage is the primary root: `/storage/emulated/0`. The microSD root is configurable and has no device-specific default. Termux private storage is `$HOME`. Select storage with `--storage internal|sdcard|termux`, or use `--output` for an explicit directory. Type destinations default to `Download`, `Movies`, `Music`, `Pictures`, `Documents`, `Download/Pages`, `Download/Sites`, `Download/Scripts`, and `Download/Archives` respectively.
 
 ## Logs and configuration
 
-Configuration: `~/.config/grab/grab.conf`. Logs default to `~/.local/state/grab/logs/`. Logs rotate at the configured size limit. Use `grab --clear-logs` to clear only GRAB's own current and rotated log files.
+Configuration: `~/.config/grab/grab.conf`. Run `grab --config` to create/edit the human-readable configuration file, or `grab --config-show` to inspect it. Logs default to `~/.local/state/grab/logs/`. Logs rotate at the configured size limit. If `termux-notification` is installed, GRAB sends useful success/failure notifications without making the command a dependency.
 
 ## Security and limitations
 
-Downloaded scripts are never executed and files are not automatically extracted. Do not run scripts or open downloaded files without inspecting them. HTTP status and metadata do not prove content is safe. Direct `curl` downloads do not extract streaming platforms. For video/audio URLs not recognized as direct files, extraction depends on `yt-dlp` and the platform's permitted access. Use `--force-direct` with `--video` or `--audio` to skip `yt-dlp` and attempt a direct `curl` download, including for signed URLs without a recognizable extension. Website mirroring depends on `wget`, respects robots.txt, uses configured bounds, and cannot guarantee complete mirroring. TLS verification remains enabled by default.
+Downloaded scripts are never executed and files are not automatically extracted. URL discovery inspects one HTML page, lists candidate links, and requires explicit selection plus a separate confirmation before downloading. It does not recursively crawl linked pages. Do not run scripts or open downloaded files without inspecting them. HTTP status and metadata do not prove content is safe. Direct `curl` downloads do not extract streaming platforms. For video/audio URLs not recognized as direct files, extraction depends on `yt-dlp` and the platform's permitted access. Use `--force-direct` with `--video` or `--audio` to skip `yt-dlp` and attempt a direct `curl` download, including for signed URLs without a recognizable extension. Website mirroring depends on `wget`, respects robots.txt, uses configured bounds, and cannot guarantee complete mirroring. TLS verification remains enabled by default.
+
+## GRABITUI
+
+The optional `grabitui` package provides a Textual frontend over `grab-cli`. It collects download type, storage root, URL, filename, and destination choices while leaving the actual download behavior in the CLI. Textual is a runtime dependency and must be installed in the target Python environment.
+
+Install the `grabitui` package alongside `grab-cli`, then run `grabitui`.
 
 ## Testing
 
@@ -49,4 +56,4 @@ The CLI uses conventional nonzero statuses for usage, unavailable dependency, tr
 
 ## Version and license
 
-Version: 0.1.0. License selection is pending maintainer approval; no license grant is implied by this source archive.
+Versioning is maintained by SemVer Forge. License selection is pending maintainer approval; no license grant is implied by this source archive.

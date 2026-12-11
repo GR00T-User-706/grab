@@ -1,3 +1,6 @@
 # Architecture
 
 `bin/grab` loads modules relative to its own installation path. `arguments.sh` dispatches operations; `config.sh` establishes validated settings; `destinations.sh` resolves storage; `filenames.sh` handles names and MIME hints; `http.sh` centralizes curl; `downloader.sh` owns temporary files and finalization; specialized modules handle media, pages, and website mirroring; `logging.sh` and `reporting.sh` provide diagnostics. No downloaded content is executed.
+
+
+URL discovery lives in `lib/discover.sh`. It uses the shared curl download path to inspect one HTML document, extracts link and media URL attributes, resolves relative URLs, filters non-HTTP schemes, and classifies candidates. The CLI requires an explicit candidate selection and a separate confirmation before invoking the existing downloader. `--discover-list` exposes tab-separated results for the Textual frontend. Discovery does not recursively crawl pages or execute downloaded content.

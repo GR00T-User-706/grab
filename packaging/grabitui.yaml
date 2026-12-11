@@ -1,0 +1,22 @@
+control:
+  Package: grabitui
+  Version: 1.4.0
+  Architecture: all
+  Maintainer: Johnathon Brock Mattson-McCarty 
+    <crypto_code_weaver_syndicate@proton.me>
+  Section: net
+  Priority: optional
+  Depends: grab-cli, python
+  Description: |-
+    GRABITUI terminal user interface for GRAB.
+     Textual frontend for the grab-cli downloader with storage,
+     destination, configuration, diagnostics, and log controls.
+installation_prefix: /data/data/com.termux/files/usr
+data_files:
+  bin/grabitui:
+    source: bin/grabitui
+    set_shebang: '#!/data/data/com.termux/files/usr/bin/python'
+  share/man/man1/grabitui.1:
+    source: man/grabitui.1
+  share/doc/grabitui/README.md:
+    source: docs/GRABITUI.md

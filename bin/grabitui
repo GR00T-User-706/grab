@@ -1,0 +1,427 @@
+#!/data/data/com.termux/files/usr/bin/python
+"""Textual frontend for the GRAB CLI."""
+
+import os
+import subprocess
+import sys
+
+try:
+    from textual.app import App, ComposeResult
+    from textual.containers import Container, Horizontal, VerticalScroll
+    from textual.screen import Screen
+    from textual.widgets import Button, Footer, Header, Input, Select, Static
+except ImportError:
+    print(
+        "grabitui: Textual is required. Install it with: "
+        "python -m pip install textual",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+
+GRAB = os.environ.get("GRAB_BIN", "grab")
+
+TYPES = [
+    ("Generic", "generic"),
+    ("Video", "video"),
+    ("Audio", "audio"),
+    ("Image", "image"),
+    ("Document", "document"),
+    ("Page", "page"),
+    ("Site", "site"),
+    ("Script", "script"),
+    ("Archive", "archive"),
+]
+
+STORAGE = [
+    ("Android internal", "internal"),
+    ("microSD", "sdcard"),
+    ("Termux private", "termux"),
+]
+
+
+def run_grab(args):
+    try:
+        return subprocess.run(
+            [GRAB, *args],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            check=False,
+        )
+    except FileNotFoundError:
+        return subprocess.CompletedProcess(
+            [GRAB, *args],
+            127,
+            "grabitui: grab-cli is not installed or 'grab' is not on PATH.\n",
+        )
+    except OSError as exc:
+        return subprocess.CompletedProcess(
+            [GRAB, *args],
+            1,
+            f"grabitui: unable to start grab: {exc}\n",
+        )
+
+
+class MainScreen(Screen):
+    BINDINGS = [("escape", "quit", "Quit")]
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with Container(id="main-menu"):
+            yield Static("GRABITUI", id="title")
+            yield Static(
+                "Terminal frontend for the grab-cli downloader. "
+                "The CLI remains authoritative for all download behavior.",
+                id="subtitle",
+            )
+            yield Button("New Download", id="new-download", variant="primary")
+            yield Button("Discovery", id="discovery")
+            yield Button("Destinations", id="destinations")
+            yield Button("Configuration", id="configuration")
+            yield Button("Diagnostics", id="diagnostics")
+            yield Button("Logs", id="logs")
+            yield Button("Quit", id="quit")
+        yield Footer()
+
+    def action_quit(self) -> None:
+        self.app.exit()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        actions = {
+            "new-download": DownloadScreen,
+            "discovery": DiscoveryScreen,
+            "destinations": DestinationsScreen,
+            "configuration": ConfigurationScreen,
+            "diagnostics": DiagnosticsScreen,
+            "logs": LogsScreen,
+        }
+        if event.button.id in actions:
+            self.app.push_screen(actions[event.button.id]())
+        elif event.button.id == "quit":
+            self.app.exit()
+
+
+class BackScreen(Screen):
+    BINDINGS = [("escape", "back", "Back")]
+
+    def action_back(self) -> None:
+        self.app.pop_screen()
+
+    def back_button(self) -> Button:
+        return Button("Back", id="back")
+
+
+class DownloadScreen(BackScreen):
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static("New Download", classes="screen-title")
+            yield Static("Download type")
+            yield Select(
+                [(label, value) for label, value in TYPES],
+                value="generic",
+                id="type",
+            )
+            yield Static("Storage")
+            yield Select(
+                [(label, value) for label, value in STORAGE],
+                value="internal",
+                id="storage",
+            )
+            yield Static("URL")
+            yield Input(placeholder="https://example.org/file.zip", id="url")
+            yield Static("Filename (optional)")
+            yield Input(
+                placeholder="Leave blank for automatic naming",
+                id="filename",
+            )
+            yield Static("Output directory (optional)")
+            yield Input(
+                placeholder="Leave blank for the configured destination",
+                id="output",
+            )
+            with Horizontal(classes="actions"):
+                yield Button("Download", id="download", variant="primary")
+                yield self.back_button()
+        yield Footer()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
+            return
+        if event.button.id != "download":
+            return
+
+        url = self.query_one("#url", Input).value.strip()
+        if not url:
+            self.notify("URL is required.", severity="error")
+            return
+
+        type_value = self.query_one("#type", Select).value
+        storage_value = self.query_one("#storage", Select).value
+        filename = self.query_one("#filename", Input).value.strip()
+        output = self.query_one("#output", Input).value.strip()
+
+        args = [
+            "--type",
+            str(type_value),
+            "--storage",
+            str(storage_value),
+        ]
+        if filename:
+            args += ["--filename", filename]
+        if output:
+            args += ["--output", output]
+        args.append(url)
+
+        result = run_grab(args)
+        self.app.push_screen(
+            ResultScreen(
+                "Download Result",
+                result.stdout or "(no output)",
+                result.returncode,
+            )
+        )
+
+
+
+class DiscoveryScreen(BackScreen):
+    def __init__(self) -> None:
+        super().__init__()
+        self.candidates = {}
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static("URL Discovery", classes="screen-title")
+            yield Static("Page URL")
+            yield Input(placeholder="https://example.org/", id="discovery-url")
+            yield Static("Storage")
+            yield Select(
+                [(label, value) for label, value in STORAGE],
+                value="internal",
+                id="discovery-storage",
+            )
+            yield Button("Find Links", id="find-links", variant="primary")
+            yield Static("No discovery results loaded.", id="discovery-output")
+            yield Static("Candidate")
+            yield Select([("Run discovery first", "")], value="", id="candidate")
+            with Horizontal(classes="actions"):
+                yield Button("Download Selected", id="download-selected", variant="primary")
+                yield self.back_button()
+        yield Footer()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
+            return
+        if event.button.id == "find-links":
+            url = self.query_one("#discovery-url", Input).value.strip()
+            if not url:
+                self.notify("Page URL is required.", severity="error")
+                return
+            result = run_grab(["--discover-list", url])
+            output = self.query_one("#discovery-output", Static)
+            self.candidates = {}
+            options = []
+            for line in result.stdout.splitlines():
+                parts = line.split("\t", 2)
+                if len(parts) != 3:
+                    continue
+                index, kind, candidate_url = parts
+                self.candidates[index] = (kind, candidate_url)
+                options.append((f"{index} | {kind} | {candidate_url}", index))
+            if result.returncode != 0:
+                output.update(f"Discovery failed (exit {result.returncode}).\n\n{result.stdout}")
+                self.query_one("#candidate", Select).set_options([("No candidates", "")])
+            elif not options:
+                output.update("No candidate links were found. Nothing was downloaded.")
+                self.query_one("#candidate", Select).set_options([("No candidates found", "")])
+            else:
+                output.update(
+                    f"Found {len(options)} candidate(s). Review the list, select one, "
+                    "then press Download Selected. Discovery has not downloaded anything."
+                )
+                self.query_one("#candidate", Select).set_options(options)
+            return
+        if event.button.id == "download-selected":
+            selected = self.query_one("#candidate", Select).value
+            candidate = self.candidates.get(str(selected))
+            if candidate is None:
+                self.notify("Select a discovered candidate first.", severity="error")
+                return
+            kind, candidate_url = candidate
+            storage = self.query_one("#discovery-storage", Select).value
+            result = run_grab(["--type", kind, "--storage", str(storage), candidate_url])
+            self.app.push_screen(
+                ResultScreen(
+                    "Discovery Download Result",
+                    result.stdout or "(no output)",
+                    result.returncode,
+                )
+            )
+
+
+class OutputScreen(BackScreen):
+    screen_title = "Output"
+    command = ()
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static(self.screen_title, classes="screen-title")
+            yield Static("Loading...", id="output")
+            yield self.back_button()
+        yield Footer()
+
+    def on_mount(self) -> None:
+        result = run_grab(list(self.command))
+        self.query_one("#output", Static).update(
+            f"Exit status: {result.returncode}\n\n{result.stdout or '(no output)'}"
+        )
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
+
+
+class DestinationsScreen(OutputScreen):
+    screen_title = "Configured Destinations"
+    command = ("--list-destinations",)
+
+
+class DiagnosticsScreen(OutputScreen):
+    screen_title = "Diagnostics"
+    command = ("--check",)
+
+
+class LogsScreen(OutputScreen):
+    screen_title = "Logs"
+    command = ("--logs",)
+
+
+class ConfigurationScreen(BackScreen):
+    BINDINGS = [
+        ("escape", "back", "Back"),
+        ("e", "edit", "Edit"),
+    ]
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static("Configuration", classes="screen-title")
+            yield Static("Loading...", id="configuration-output")
+            with Horizontal(classes="actions"):
+                yield Button("Edit Configuration", id="edit", variant="primary")
+                yield self.back_button()
+        yield Footer()
+
+    def on_mount(self) -> None:
+        result = run_grab(["--config-show"])
+        self.query_one("#configuration-output", Static).update(
+            f"Exit status: {result.returncode}\n\n"
+            f"{result.stdout or '(no output)'}"
+        )
+
+    def action_edit(self) -> None:
+        result = run_grab(["--config-show"])
+        if result.returncode != 0:
+            self.notify(
+                "Unable to read the GRAB configuration.",
+                severity="error",
+            )
+            return
+        with self.app.suspend():
+            subprocess.run([GRAB, "--config"], check=False)
+        self.on_mount()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
+        elif event.button.id == "edit":
+            self.action_edit()
+
+
+class ResultScreen(BackScreen):
+    def __init__(self, title: str, output: str, returncode: int) -> None:
+        super().__init__()
+        self.result_title = title
+        self.output = output
+        self.returncode = returncode
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static(self.result_title, classes="screen-title")
+            yield Static(
+                f"Exit status: {self.returncode}\n\n{self.output}",
+                id="result",
+            )
+            yield self.back_button()
+        yield Footer()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
+
+
+class GrabITUI(App):
+    TITLE = "GRABITUI"
+    SUB_TITLE = "GRAB terminal user interface"
+
+    CSS = """
+    Screen {
+        padding: 1 2;
+        align: center top;
+    }
+
+    #main-menu {
+        width: 60;
+        max-width: 90%;
+        height: auto;
+        margin: 2 0;
+    }
+
+    #title {
+        content-align: center middle;
+        text-style: bold;
+        margin-bottom: 1;
+    }
+
+    #subtitle {
+        content-align: center middle;
+        margin-bottom: 2;
+    }
+
+    Button {
+        width: 100%;
+        margin: 1 0;
+    }
+
+    .screen-title {
+        text-style: bold;
+        margin-bottom: 1;
+    }
+
+    Input, Select {
+        width: 100%;
+        margin-bottom: 1;
+    }
+
+    .actions {
+        height: auto;
+        margin-top: 1;
+    }
+
+    .actions Button {
+        width: auto;
+        margin-right: 1;
+    }
+    """
+
+    def on_mount(self) -> None:
+        self.push_screen(MainScreen())
+
+
+if __name__ == "__main__":
+    GrabITUI().run()

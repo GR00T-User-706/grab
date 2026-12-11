@@ -1,19 +1,39 @@
- .TH GRAB 1 "2026-10-23" "grab 0.1.0" "User Commands"
+.TH GRAB 1 "2026-11-17" "grab" "User Commands"
 .SH NAME
 grab \- modular Bash downloader for Termux
 .SH SYNOPSIS
 .B grab
 .RI [ TYPE ] [ OPTIONS ] URL
 .br
-.B grab --help|--version|--check|--logs|--errors|--clear-logs|--config|--list-types|--list-destinations
+.B grab --help|--version|--check|--logs|--errors|--clear-logs|--config|--config-show|--list-types|--list-destinations
 .SH DESCRIPTION
 GRAB downloads HTTP and HTTPS resources using curl. Downloaded content is not executed. Optional handlers use yt-dlp or wget when installed.
+.SH STORAGE
+Android internal storage is the default root:
+.I /storage/emulated/0
+.br
+The microSD root is configurable and intentionally has no device-specific default.
+.br
+Termux private storage is:
+.I $HOME
+.TP
+.B --storage NAME
+Select internal, sdcard, or termux storage.
+.TP
+.B --internal-storage
+Select Android internal storage.
+.TP
+.B --sdcard
+Select the configured microSD storage. It must be configured before use.
+.TP
+.B --termux-storage
+Select Termux private storage.
 .SH TYPES
 .BR --generic , --video , --audio , --image , --document , --page , --site , --script , --archive
 .SH OPTIONS
 .TP
 .BR -o , --output DIR
-Choose destination directory.
+Choose an explicit destination directory. This overrides storage and type destination selection.
 .TP
 .BR -f , --filename NAME
 Choose a safe single-component filename.
@@ -34,31 +54,46 @@ Show intended operation without transfer.
 Permit explicit filename replacement; requires --filename.
 .TP
 .B --force-direct
-With --video or --audio, skip yt-dlp and attempt a direct curl download. Useful for signed URLs or URLs without recognizable media extensions.
+With --video or --audio, skip yt-dlp and attempt a direct curl download.
+.TP
+.B --discover URL
+Inspect one HTML page, display candidate links, and prompt for candidate numbers. A separate confirmation is required before selected downloads begin. No candidates are downloaded by default.
+.TP
+.B --discover-list URL
+Print tab-separated candidate index, type, and URL records for frontends. This mode never downloads candidates.
+.TP
+.B --config
+Create the configuration file when missing and open it in $EDITOR.
+.TP
+.B --config-show
+Show effective configuration.
 .TP
 .B --check
 Check runtime dependencies and storage.
 .TP
 .B --logs, --errors, --clear-logs
 View or clear GRAB logs.
-.TP
-.B --config
-Show effective configuration.
 .SH FILES
 .TP
 .I ~/.config/grab/grab.conf
-Trusted shell configuration.
+Human-editable GRAB configuration.
 .TP
 .I ~/.local/state/grab/logs/
 Operational and error logs.
 .SH EXAMPLES
 .nf
 grab 'https://example.org/file.zip'
+grab --storage sdcard --image 'https://example.org/photo.webp'
+grab --termux-storage --script 'https://example.org/setup.sh'
 grab --page 'https://example.org/' --filename index.html
+grab --discover 'https://example.org/'
 grab --dry-run --script 'https://example.org/setup.sh'
-grab --force-direct --video 'https://example.org/video?token=abc'
 .fi
 .SH SECURITY
-Never execute downloaded scripts without inspecting them. Configuration is sourced as shell code and must be trusted. TLS verification is enabled by default.
+Discovery inspects only the supplied HTML page, is limited to 10 MiB and 200 candidates, and requires explicit selection and confirmation before downloads. Downloaded content is never executed. Never execute downloaded scripts without inspecting them. The configuration file uses plain key=value settings and is not sourced as shell code. TLS verification is enabled by default.
+.SH NOTIFICATIONS
+If termux-notification is installed, GRAB sends best-effort completion and failure notifications. The command is optional and downloads continue if it is unavailable.
+.SH VERSIONING
+Project versioning is maintained by SemVer Forge. The man page does not embed a device-specific or manually maintained project version.
 .SH EXIT STATUS
 Zero indicates success. Nonzero indicates usage, configuration, dependency, destination, or transfer failure. Transfer failures may preserve curl exit codes.
