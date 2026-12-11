@@ -15,6 +15,12 @@ config_load
 [[ "$GRAB_STORAGE_DEFAULT" == primary ]]
 [[ "$GRAB_STORAGE_PRIMARY" == /storage/emulated/0 ]]
 [[ -z "$GRAB_STORAGE_SDCARD" ]]
+[[ "$GRAB_CONFIRM_DOWNLOADS" == 1 ]]
+sed -i 's#confirm=true#confirm=false#' "$GRAB_CONFIG_FILE"
+config_load
+[[ "$GRAB_CONFIRM_DOWNLOADS" == 0 ]]
+sed -i 's#confirm=false#confirm=true#' "$GRAB_CONFIG_FILE"
+config_load
 grep -Fq '# sdcard=/path/to/XYZ' "$GRAB_CONFIG_FILE"
 [[ "$GRAB_STORAGE_TERMUX" == "$HOME" ]]
 [[ "$(destination_for_type script)" == /storage/emulated/0/Download/Scripts ]]

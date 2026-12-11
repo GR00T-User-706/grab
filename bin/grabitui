@@ -85,6 +85,26 @@ def run_grab(args):
         )
 
 
+class ConfirmScreen(ModalScreen):
+    def __init__(self, description: str) -> None:
+        super().__init__()
+        self.description = description
+
+    def compose(self) -> ComposeResult:
+        with Container(id="confirm-dialog"):
+            yield Static("Confirm download", classes="screen-title")
+            yield Static(self.description)
+            with Horizontal(classes="actions"):
+                yield Button("Confirm", id="confirm-download", variant="error")
+                yield Button("Cancel", id="cancel-download")
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "confirm-download":
+            self.dismiss(True)
+        elif event.button.id == "cancel-download":
+            self.dismiss(False)
+
+
 class MainScreen(Screen):
     BINDINGS = [("escape", "quit", "Quit")]
 
@@ -128,14 +148,24 @@ class BackScreen(Screen):
     BINDINGS = [("escape", "back", "Back")]
 
     def request_download(self, args, description):
-        result = run_grab(args)
-        self.app.push_screen(
-            ResultScreen(
-                "Download Result",
-                result.stdout or "(no output)",
-                result.returncode,
+        def run_after_confirmation(confirmed):
+            if not confirmed:
+                self.notify("Download cancelled.")
+                return
+            result = run_grab(["--yes", *args])
+            self.app.push_screen(
+                ResultScreen(
+                    "Download Result",
+                    result.stdout or "(no output)",
+                    result.returncode,
+                )
             )
-        )
+
+        _, confirm_enabled, _, _ = storage_configuration()
+        if confirm_enabled:
+            self.app.push_screen(ConfirmScreen(description), run_after_confirmation)
+        else:
+            run_after_confirmation(True)
 
     def action_back(self) -> None:
         self.app.pop_screen()
@@ -391,6 +421,16 @@ class GrabITUI(App):
     Screen {
         padding: 1 2;
         align: center top;
+    }
+
+    #confirm-dialog {
+        width: 70;
+        max-width: 90%;
+        height: auto;
+        border: round $accent;
+        background: $surface;
+        padding: 1 2;
+        align: center middle;
     }
 
     #main-menu {

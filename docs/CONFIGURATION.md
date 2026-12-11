@@ -10,6 +10,8 @@ Android internal storage is the primary storage root:
 
 The microSD path is intentionally not hard-coded. Uncomment `sdcard=/path/to/XYZ` and replace the placeholder with an absolute path to a directory that currently exists and is writable. The directory does not have to be a block-device mount. GRAB rejects microSD selection unless all three conditions are true. The default storage is selected with `storage.default=primary`.
 
+Downloads ask for confirmation by default. Set `[download] confirm=false` to disable it globally, or pass `--yes` to bypass confirmation for one CLI invocation.
+
 Example:
 
 ```ini
@@ -19,6 +21,8 @@ primary=/storage/emulated/0
 termux=$HOME
 default=primary
 
+[download]
+confirm=true
 
 [destination]
 generic=Download

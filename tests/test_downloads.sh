@@ -14,6 +14,8 @@ exit 0
 EOF_YTDLP
 chmod +x "$TMP/bin/termux-notification" "$TMP/bin/yt-dlp"
 cat > "$TMP/home/config/grab/grab.conf" <<EOF_CONFIG
+[download]
+confirm=false
 [tools]
 ytdlp=$TMP/bin/yt-dlp
 EOF_CONFIG
@@ -40,6 +42,11 @@ run_grab --output "$TMP/out" --filename fixture.txt "http://127.0.0.1:$port/file
 test -f "$TMP/out/fixture (1).txt"
 run_grab --output "$TMP/out" --filename fixture.txt --overwrite "http://127.0.0.1:$port/file" >/dev/null
 if run_grab --output "$TMP/out" "http://127.0.0.1:$port/missing"; then printf 'expected HTTP 404 failure\n' >&2; exit 1; fi
+# --yes must bypass the default confirmation in a non-interactive invocation.
+sed -i 's#confirm=false#confirm=true#' "$TMP/home/config/grab/grab.conf"
+run_grab --yes --output "$TMP/out" --filename yes-bypass.txt "http://127.0.0.1:$port/file"
+test -s "$TMP/out/yes-bypass.txt"
+sed -i 's#confirm=true#confirm=false#' "$TMP/home/config/grab/grab.conf"
 run_grab --video --output "$TMP/out" "http://127.0.0.1:$port/media?id=1"
 grep -q 'Download finished' "$NOTIFY_LOG"
 grep -q 'Download failed' "$NOTIFY_LOG"

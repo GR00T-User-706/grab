@@ -34,4 +34,8 @@ else
   rc=$?
   [[ "$rc" == 63 ]] || { printf 'expected size-limit exit 63, got %s\n' "$rc" >&2; exit 1; }
 fi
-printf 'Discovery tests passed: URL resolution, filtering, extraction, and streaming size cap.\n'
+dry_output="$TMP/dry-run-output"
+printf '1\n' | HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/config" XDG_STATE_HOME="$TMP/state" bash "$ROOT/bin/grab" --dry-run --discover "http://127.0.0.1:$port/page" --output "$dry_output" > "$TMP/dry-run.log"
+grep -Fq 'DRY RUN:' "$TMP/dry-run.log"
+[[ ! -e "$dry_output" ]]
+printf 'Discovery tests passed: URL resolution, filtering, extraction, streaming size cap, and dry-run safety.\n'

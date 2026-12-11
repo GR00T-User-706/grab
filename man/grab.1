@@ -50,6 +50,9 @@ Print extra diagnostics.
 .B --dry-run
 Show intended operation without transfer. Discovery dry runs also remain non-transferring after candidate selection.
 .TP
+.B --yes
+Bypass the interactive download confirmation for this invocation.
+.TP
 .B --overwrite
 Permit explicit filename replacement; requires --filename.
 .TP
@@ -90,7 +93,7 @@ grab --discover 'https://example.org/'
 grab --dry-run --script 'https://example.org/setup.sh'
 .fi
 .SH SECURITY
-Discovery inspects only the supplied HTML page, is limited to 10 MiB and 200 candidates, and requires explicit selection and confirmation before downloads. Downloaded content is never executed. Never execute downloaded scripts without inspecting them. The configuration file uses plain key=value settings and is not sourced as shell code. TLS verification is enabled by default.
+Discovery inspects only the supplied HTML page, is limited to 10 MiB and 200 candidates, and requires explicit selection and confirmation before downloads. Downloaded content is never executed. Never execute downloaded scripts without inspecting them. The configuration file uses plain key=value settings and is not sourced as shell code. Downloads require confirmation by default; use --yes for a one-command bypass or set [download] confirm=false to disable it globally. Non-interactive downloads fail closed when confirmation is enabled. TLS verification is enabled by default.
 .SH NOTIFICATIONS
 If termux-notification is installed, GRAB sends best-effort completion and failure notifications. The command is optional and downloads continue if it is unavailable.
 .SH VERSIONING

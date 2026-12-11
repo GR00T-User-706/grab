@@ -9,6 +9,9 @@ primary=/storage/emulated/0
 termux=$HOME
 default=primary
 
+[download]
+confirm=true
+
 [destination]
 generic=Download
 video=Movies
