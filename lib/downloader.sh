@@ -37,6 +37,7 @@ download_generic() {
   else
     rc=$?; status=$(cat "$statusfile" 2>/dev/null || true)
     log_event ERROR "$type" "$url" "$outdir" "$name" "$status" "$rc" "${retries:-0}" failed 'transfer failed'
+    notify_download_failure "$name" "$rc" 'transfer failed'
     rm -rf -- "$tmpdir"; return "$rc"
   fi
 }

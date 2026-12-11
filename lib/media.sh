@@ -15,6 +15,7 @@ handle_media() {
         args+=(-- "$url")
         "$GRAB_YTDLP_PATH" "${args[@]}" || { printf 'grab: yt-dlp failed; see its diagnostics above\n' >&2; notify_operation_failure "Media" "yt-dlp failed"; return 1; }
         log_event INFO "$type" "$url" "$outdir" "$explicit" '' '' 0 success 'yt-dlp completed'
+        notify_operation_success "Media" "yt-dlp completed"
         return 0
       fi
       printf 'grab: URL is not recognized as a direct media-file URL and yt-dlp is unavailable. Use --force-direct to attempt a direct curl download.\n' >&2

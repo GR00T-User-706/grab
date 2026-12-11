@@ -2,14 +2,28 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if ! command -v python3 >/dev/null 2>&1; then printf 'SKIP: local HTTP integration requires optional python3 test helper\n'; exit 0; fi
-TMP=$(mktemp -d); PORTFILE="$TMP/port"; mkdir -p "$TMP/home"
+TMP=$(mktemp -d); PORTFILE="$TMP/port"; mkdir -p "$TMP/home/config/grab" "$TMP/bin"
+NOTIFY_LOG="$TMP/notifications"
+cat > "$TMP/bin/termux-notification" <<'EOF_NOTIFY'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$GRAB_TEST_NOTIFY_LOG"
+EOF_NOTIFY
+cat > "$TMP/bin/yt-dlp" <<'EOF_YTDLP'
+#!/usr/bin/env bash
+exit 0
+EOF_YTDLP
+chmod +x "$TMP/bin/termux-notification" "$TMP/bin/yt-dlp"
+cat > "$TMP/home/config/grab/grab.conf" <<EOF_CONFIG
+[tools]
+ytdlp=$TMP/bin/yt-dlp
+EOF_CONFIG
 cleanup() { [[ -n "${SPID:-}" ]] && kill "$SPID" 2>/dev/null || true; rm -rf "$TMP"; }
 trap cleanup EXIT
 GRAB_TEST_PORT_FILE="$PORTFILE" python3 "$ROOT/tests/http_fixture.py" >"$TMP/server.log" 2>&1 & SPID=$!
 for _ in {1..50}; do [[ -s "$PORTFILE" ]] && break; sleep 0.1; done
 [[ -s "$PORTFILE" ]] || { cat "$TMP/server.log" >&2; exit 1; }
 port=$(cat "$PORTFILE")
-run_grab() { HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/home/config" XDG_STATE_HOME="$TMP/home/state" bash "$ROOT/bin/grab" "$@"; }
+run_grab() { HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/home/config" XDG_STATE_HOME="$TMP/home/state" GRAB_TEST_NOTIFY_LOG="$NOTIFY_LOG" PATH="$TMP/bin:$PATH" bash "$ROOT/bin/grab" "$@"; }
 run_grab --output "$TMP/out" --filename fixture.txt "http://127.0.0.1:$port/file"
 cmp "$TMP/out/fixture.txt" <(printf 'grab integration fixture\n')
 # A media extension before query parameters must be recognized as direct.
@@ -26,5 +40,9 @@ run_grab --output "$TMP/out" --filename fixture.txt "http://127.0.0.1:$port/file
 test -f "$TMP/out/fixture (1).txt"
 run_grab --output "$TMP/out" --filename fixture.txt --overwrite "http://127.0.0.1:$port/file" >/dev/null
 if run_grab --output "$TMP/out" "http://127.0.0.1:$port/missing"; then printf 'expected HTTP 404 failure\n' >&2; exit 1; fi
+run_grab --video --output "$TMP/out" "http://127.0.0.1:$port/media?id=1"
+grep -q 'Download finished' "$NOTIFY_LOG"
+grep -q 'Download failed' "$NOTIFY_LOG"
+grep -q 'Media' "$NOTIFY_LOG"
 HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/home/config" XDG_STATE_HOME="$TMP/home/state" bash "$ROOT/bin/grab" --errors | grep -q 'ERROR'
-printf 'HTTP integration passed: successful download, collision, explicit overwrite, HTTP 404, error log.\n'
+printf 'HTTP integration passed: downloads, collision, overwrite, transfer notifications, yt-dlp success notification, and error log.\n'
