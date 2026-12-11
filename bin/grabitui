@@ -265,7 +265,7 @@ class DiscoveryScreen(BackScreen):
     def __init__(self) -> None:
         super().__init__()
         self.candidates = {}
-        self.storage_options, _, self.sdcard_available, self.configured_default = storage_configuration()
+        self.storage_options, _, self.sdcard_available, self.configured_default, self.storage_default_value = storage_configuration()
 
     def compose(self) -> ComposeResult:
         yield Header()
