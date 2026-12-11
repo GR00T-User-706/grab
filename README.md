@@ -30,7 +30,7 @@ See [Usage](docs/USAGE.md), [Configuration](docs/CONFIGURATION.md), [Troubleshoo
 
 ## Destinations
 
-Android internal storage is the primary root: `/storage/emulated/0`. The microSD root is configurable and has no device-specific default. Termux private storage is `$HOME`. Select storage with `--storage internal|sdcard|termux`, or use `--output` for an explicit directory. Type destinations default to `Download`, `Movies`, `Music`, `Pictures`, `Documents`, `Download/Pages`, `Download/Sites`, `Download/Scripts`, and `Download/Archives` respectively.
+Android internal storage is the primary root: `/storage/emulated/0`. The microSD root is configurable and has no device-specific default. Termux private storage is `$HOME`. Select storage with `--storage internal|sdcard|termux`, or use `--output` for an explicit directory. microSD is selectable only when configured as an absolute, existing, writable directory. Type destinations default to `Download`, `Movies`, `Music`, `Pictures`, `Documents`, `Download/Pages`, `Download/Sites`, `Download/Scripts`, and `Download/Archives` respectively.
 
 ## Logs and configuration
 

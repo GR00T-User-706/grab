@@ -173,7 +173,7 @@ config_write_default() {
 
 [storage]
 primary=/storage/emulated/0
-sdcard=
+# sdcard=/path/to/XYZ
 termux=$HOME
 default=primary
 

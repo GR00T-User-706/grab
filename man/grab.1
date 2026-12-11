@@ -24,7 +24,7 @@ Select internal, sdcard, or termux storage.
 Select Android internal storage.
 .TP
 .B --sdcard
-Select the configured microSD storage. It must be configured before use.
+Select the configured microSD storage. It must be an absolute path to an existing, writable directory.
 .TP
 .B --termux-storage
 Select Termux private storage.
@@ -48,7 +48,7 @@ Suppress success output where implemented.
 Print extra diagnostics.
 .TP
 .B --dry-run
-Show intended operation without transfer.
+Show intended operation without transfer. Discovery dry runs also remain non-transferring after candidate selection.
 .TP
 .B --overwrite
 Permit explicit filename replacement; requires --filename.

@@ -14,8 +14,12 @@ destination_for_type() {
   esac
   [[ "$relative" == /* ]] && { printf '%s' "$relative"; return 0; }
   root="$(config_storage_root "$storage")" || return 2
+  if [[ "$storage" == sdcard ]] && ! storage_available sdcard; then
+    printf 'grab: microSD storage must be configured as an absolute, existing, writable directory in %s\n' "$CONFIG_FILE" >&2
+    return 73
+  fi
   [[ -n "$root" ]] || {
-    printf 'grab: microSD storage is not configured; edit %s\n' "$CONFIG_FILE" >&2
+    printf 'grab: storage root is not configured; edit %s\n' "$CONFIG_FILE" >&2
     return 73
   }
   printf '%s/%s' "${root%/}" "${relative#/}"
@@ -24,8 +28,7 @@ destination_for_type() {
 storage_available() {
   local storage="${1:-$GRAB_STORAGE_DEFAULT}" root
   root="$(config_storage_root "$storage")" || return 2
-  [[ -n "$root" ]] || return 1
-  [[ -d "$root" && -w "$root" ]]
+  [[ "$root" == /* && -d "$root" && -w "$root" ]]
 }
 
 ensure_destination() {

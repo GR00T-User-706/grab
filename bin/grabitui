@@ -8,7 +8,7 @@ import sys
 try:
     from textual.app import App, ComposeResult
     from textual.containers import Container, Horizontal, VerticalScroll
-    from textual.screen import Screen
+    from textual.screen import ModalScreen, Screen
     from textual.widgets import Button, Footer, Header, Input, Select, Static
 except ImportError:
     print(
@@ -32,11 +32,34 @@ TYPES = [
     ("Archive", "archive"),
 ]
 
-STORAGE = [
-    ("Android internal", "internal"),
-    ("microSD", "sdcard"),
-    ("Termux private", "termux"),
-]
+def storage_configuration():
+    result = run_grab(["--config-show"])
+    configured_default = "internal"
+    sdcard_path = ""
+    confirm_downloads = True
+    if result.returncode == 0:
+        for line in result.stdout.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("default="):
+                configured_default = stripped.split("=", 1)[1].strip()
+            elif stripped.startswith("sdcard="):
+                sdcard_path = stripped.split("=", 1)[1].strip()
+            elif stripped.startswith("GRAB_CONFIRM_DOWNLOADS="):
+                confirm_downloads = stripped.split("=", 1)[1].strip() != "0"
+
+    sdcard_available = (
+        os.path.isabs(sdcard_path)
+        and os.path.isdir(sdcard_path)
+        and os.access(sdcard_path, os.W_OK)
+    )
+    choices = [
+        (f"Use configured default ({configured_default})", "__configured__"),
+        ("Android internal", "internal"),
+    ]
+    if sdcard_available:
+        choices.append(("microSD", "sdcard"))
+    choices.append(("Termux private", "termux"))
+    return choices, confirm_downloads, sdcard_available, configured_default
 
 
 def run_grab(args):
@@ -104,6 +127,16 @@ class MainScreen(Screen):
 class BackScreen(Screen):
     BINDINGS = [("escape", "back", "Back")]
 
+    def request_download(self, args, description):
+        result = run_grab(args)
+        self.app.push_screen(
+            ResultScreen(
+                "Download Result",
+                result.stdout or "(no output)",
+                result.returncode,
+            )
+        )
+
     def action_back(self) -> None:
         self.app.pop_screen()
 
@@ -112,6 +145,10 @@ class BackScreen(Screen):
 
 
 class DownloadScreen(BackScreen):
+    def __init__(self) -> None:
+        super().__init__()
+        self.storage_options, _, self.sdcard_available, self.configured_default = storage_configuration()
+
     def compose(self) -> ComposeResult:
         yield Header()
         with VerticalScroll():
@@ -124,8 +161,8 @@ class DownloadScreen(BackScreen):
             )
             yield Static("Storage")
             yield Select(
-                [(label, value) for label, value in STORAGE],
-                value="internal",
+                self.storage_options,
+                value="__configured__",
                 id="storage",
             )
             yield Static("URL")
@@ -162,26 +199,16 @@ class DownloadScreen(BackScreen):
         filename = self.query_one("#filename", Input).value.strip()
         output = self.query_one("#output", Input).value.strip()
 
-        args = [
-            "--type",
-            str(type_value),
-            "--storage",
-            str(storage_value),
-        ]
+        args = ["--type", str(type_value)]
+        if storage_value != "__configured__":
+            args += ["--storage", str(storage_value)]
         if filename:
             args += ["--filename", filename]
         if output:
             args += ["--output", output]
         args.append(url)
 
-        result = run_grab(args)
-        self.app.push_screen(
-            ResultScreen(
-                "Download Result",
-                result.stdout or "(no output)",
-                result.returncode,
-            )
-        )
+        self.request_download(args, f"Download {url}")
 
 
 
@@ -189,6 +216,7 @@ class DiscoveryScreen(BackScreen):
     def __init__(self) -> None:
         super().__init__()
         self.candidates = {}
+        self.storage_options, _, self.sdcard_available, self.configured_default = storage_configuration()
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -198,8 +226,8 @@ class DiscoveryScreen(BackScreen):
             yield Input(placeholder="https://example.org/", id="discovery-url")
             yield Static("Storage")
             yield Select(
-                [(label, value) for label, value in STORAGE],
-                value="internal",
+                self.storage_options,
+                value="__configured__",
                 id="discovery-storage",
             )
             yield Button("Find Links", id="find-links", variant="primary")
@@ -252,14 +280,11 @@ class DiscoveryScreen(BackScreen):
                 return
             kind, candidate_url = candidate
             storage = self.query_one("#discovery-storage", Select).value
-            result = run_grab(["--type", kind, "--storage", str(storage), candidate_url])
-            self.app.push_screen(
-                ResultScreen(
-                    "Discovery Download Result",
-                    result.stdout or "(no output)",
-                    result.returncode,
-                )
-            )
+            args = ["--type", kind]
+            if storage != "__configured__":
+                args += ["--storage", str(storage)]
+            args.append(candidate_url)
+            self.request_download(args, f"Download discovered candidate {candidate_url}")
 
 
 class OutputScreen(BackScreen):

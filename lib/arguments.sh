@@ -56,7 +56,10 @@ grab_main() {
     discover)
       [[ -n "$url" ]] || { printf 'grab: --discover requires a page URL\n' >&2; return 2; }
       case "$storage" in ''|primary|internal|sdcard|termux) ;; *) printf 'grab: unsupported storage: %s\n' "$storage" >&2; return 2;; esac
-      if [[ -n "$storage" ]]; then GRAB_STORAGE_DEFAULT="$storage"; fi
+      if [[ -n "$storage" ]]; then
+        GRAB_STORAGE_DEFAULT="$storage"
+        [[ "$storage" != sdcard ]] || storage_available sdcard || { printf 'grab: microSD storage is not configured as an absolute, existing, writable directory\n' >&2; return 73; }
+      fi
       if [[ -n "$output" && "$output" != /* ]]; then output="$PWD/$output"; fi
       discover_run "$url" "$storage" "$output"; return $?;;
     discover-list)
@@ -74,7 +77,10 @@ grab_main() {
     return 2
   fi
 
-  if [[ -n "$storage" ]]; then GRAB_STORAGE_DEFAULT="$storage"; fi
+  if [[ -n "$storage" ]]; then
+    GRAB_STORAGE_DEFAULT="$storage"
+    [[ "$storage" != sdcard ]] || storage_available sdcard || { printf 'grab: microSD storage is not configured as an absolute, existing, writable directory\n' >&2; return 73; }
+  fi
   if [[ -n "$output" ]]; then
     [[ "$output" == /* ]] || output="$PWD/$output"
   else

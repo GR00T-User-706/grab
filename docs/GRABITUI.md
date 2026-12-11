@@ -64,3 +64,8 @@ Scripts and automation should continue using grab directly. GRABITUI is an inter
 ## Discovery
 
 The Discovery screen accepts one page URL and asks the CLI to inspect that page. GRABITUI displays the discovered candidates and their detected types. The user selects one candidate and explicitly presses Download Selected. The screen does not start downloads during discovery; all transfers still run through the grab CLI.
+
+
+## Configured storage and confirmation
+
+Both storage selectors start with GRAB's configured default and do not pass a storage override unless the user chooses one. microSD appears as a selectable option only when its configured path is absolute, currently exists, and is writable.

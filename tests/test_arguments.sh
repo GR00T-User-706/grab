@@ -15,3 +15,9 @@ mkdir -p "$TMP/config/grab"
 printf '[storage]\nnot a valid assignment\n' > "$TMP/config/grab/grab.conf"
 HOME="$TMP" XDG_CONFIG_HOME="$TMP/config" bash "$ROOT/bin/grab" --config > "$TMP/config-edit.out"
 grep -Fq "$TMP/config/grab/grab.conf" "$TMP/config-edit.out"
+
+# Explicit microSD selection must be rejected when no valid path is configured.
+if HOME="$TMP" XDG_CONFIG_HOME="$TMP/empty-config" bash "$ROOT/bin/grab" --storage sdcard --output "$TMP/out" https://example.org/file >/dev/null 2>&1; then
+  printf 'unconfigured microSD selection should fail\\n' >&2
+  exit 1
+fi

@@ -5,19 +5,20 @@ GRAB uses a plain, human-editable key=value configuration file at `~/.config/gra
 Android internal storage is the primary storage root:
 
 - Internal: `/storage/emulated/0`
-- microSD: configure the device-specific mount path in the configuration file
+- microSD: configure an absolute path to an existing, writable directory; it need not be a block-device mount
 - Termux private storage: `$HOME`
 
-The microSD mount path is intentionally not hard-coded because Android volume identifiers are device-specific and can change. Set `storage.sdcard` to the current absolute mount path before selecting `sdcard` storage. The default storage is selected with `storage.default=primary`.
+The microSD path is intentionally not hard-coded. Uncomment `sdcard=/path/to/XYZ` and replace the placeholder with an absolute path to a directory that currently exists and is writable. The directory does not have to be a block-device mount. GRAB rejects microSD selection unless all three conditions are true. The default storage is selected with `storage.default=primary`.
 
 Example:
 
 ```ini
 [storage]
 primary=/storage/emulated/0
-sdcard=
+# sdcard=/path/to/XYZ
 termux=$HOME
 default=primary
+
 
 [destination]
 generic=Download
