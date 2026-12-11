@@ -33,8 +33,8 @@ log_event() {
   message=${message//$'\n'/ }; message=${message//$'\r'/ }
   line=$(printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$ts" "$level" "$op" "$safeurl" "$dest" "$file" "$status" "$curlcode" "$retries" "$result: $message")
   if (( ! GRAB_LOG_FAILURE )); then
-    printf '%s' "$line" >> "$GRAB_OP_LOG" 2>/dev/null || GRAB_LOG_FAILURE=1
-    if [[ "$level" == ERROR || "$level" == FATAL ]]; then printf '%s' "$line" >> "$GRAB_ERR_LOG" 2>/dev/null || GRAB_LOG_FAILURE=1; fi
+    printf '%s\n' "$line" >> "$GRAB_OP_LOG" 2>/dev/null || GRAB_LOG_FAILURE=1
+    if [[ "$level" == ERROR || "$level" == FATAL ]]; then printf '%s/n' "$line" >> "$GRAB_ERR_LOG" 2>/dev/null || GRAB_LOG_FAILURE=1; fi
   fi
 }
 show_logs() {

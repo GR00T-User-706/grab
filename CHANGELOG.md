@@ -65,6 +65,18 @@
 - expand ${HOME} safely in config paths (1aa34110)
 - correct notification package test path (7b699e5f)
 - correct storage help and diagnostics (6ef460cf)
+## [Unreleased]
+
+### Maintenance
+
+- initialize SemVer Forge project configuration (0f3c6cd2)
+
+### Other Changes
+
+- fix(logging.sh):fixed a bug that made every entry line connected directly to the previous. (f0aab9e2)
+
+
+## [1.2.1]
 
 ### Performance
 
@@ -114,3 +126,5 @@ All notable changes to GRAB are documented here.
 - Added configuration documentation for Android storage roots and the configurable microSD mount path.
 - Split the package identity into `grab-cli` and added the `grabitui` curses frontend package.
 - Added `docs/GRABITUI.md` documenting the frontend boundary.
+
+All notable changes to this project are documented in this file.
