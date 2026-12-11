@@ -8,7 +8,7 @@ import sys
 try:
     from textual.app import App, ComposeResult
     from textual.containers import Container, Horizontal, VerticalScroll
-    from textual.screen import Screen
+    from textual.screen import ModalScreen, Screen
     from textual.widgets import Button, Footer, Header, Input, Select, Static
 except ImportError:
     print(
@@ -32,11 +32,47 @@ TYPES = [
     ("Archive", "archive"),
 ]
 
-STORAGE = [
-    ("Android internal", "internal"),
-    ("microSD", "sdcard"),
-    ("Termux private", "termux"),
-]
+def storage_configuration():
+    result = run_grab(["--config-show"])
+    configured_default = "internal"
+    sdcard_path = ""
+    confirm_downloads = True
+    if result.returncode == 0:
+        for line in result.stdout.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("default="):
+                configured_default = stripped.split("=", 1)[1].strip()
+            elif stripped.startswith("sdcard="):
+                sdcard_path = stripped.split("=", 1)[1].strip()
+            elif stripped.startswith("GRAB_CONFIRM_DOWNLOADS="):
+                confirm_downloads = stripped.split("=", 1)[1].strip() != "0"
+
+    sdcard_available = (
+        os.path.isabs(sdcard_path)
+        and os.path.isdir(sdcard_path)
+        and os.access(sdcard_path, os.W_OK)
+    )
+    if configured_default == "sdcard" and not sdcard_available:
+        default_label = "Configured default unavailable (microSD)"
+        default_value = "__unavailable__"
+    else:
+        display_default = {
+            "primary": "internal",
+            "internal": "internal",
+            "sdcard": "microSD",
+            "termux": "termux",
+        }.get(configured_default, configured_default)
+        default_label = f"Use configured default ({display_default})"
+        default_value = "__configured__"
+
+    choices = [
+        (default_label, default_value),
+        ("Android internal", "internal"),
+    ]
+    if sdcard_available:
+        choices.append(("microSD", "sdcard"))
+    choices.append(("Termux private", "termux"))
+    return choices, confirm_downloads, sdcard_available, configured_default, default_value
 
 
 def run_grab(args):
@@ -60,6 +96,26 @@ def run_grab(args):
             1,
             f"grabitui: unable to start grab: {exc}\n",
         )
+
+
+class ConfirmScreen(ModalScreen):
+    def __init__(self, description: str) -> None:
+        super().__init__()
+        self.description = description
+
+    def compose(self) -> ComposeResult:
+        with Container(id="confirm-dialog"):
+            yield Static("Confirm download", classes="screen-title")
+            yield Static(self.description)
+            with Horizontal(classes="actions"):
+                yield Button("Confirm", id="confirm-download", variant="error")
+                yield Button("Cancel", id="cancel-download")
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "confirm-download":
+            self.dismiss(True)
+        elif event.button.id == "cancel-download":
+            self.dismiss(False)
 
 
 class MainScreen(Screen):
@@ -104,6 +160,26 @@ class MainScreen(Screen):
 class BackScreen(Screen):
     BINDINGS = [("escape", "back", "Back")]
 
+    def request_download(self, args, description):
+        def run_after_confirmation(confirmed):
+            if not confirmed:
+                self.notify("Download cancelled.")
+                return
+            result = run_grab(["--yes", *args])
+            self.app.push_screen(
+                ResultScreen(
+                    "Download Result",
+                    result.stdout or "(no output)",
+                    result.returncode,
+                )
+            )
+
+        _, confirm_enabled, _, _, _ = storage_configuration()
+        if confirm_enabled:
+            self.app.push_screen(ConfirmScreen(description), run_after_confirmation)
+        else:
+            run_after_confirmation(True)
+
     def action_back(self) -> None:
         self.app.pop_screen()
 
@@ -112,6 +188,10 @@ class BackScreen(Screen):
 
 
 class DownloadScreen(BackScreen):
+    def __init__(self) -> None:
+        super().__init__()
+        self.storage_options, _, self.sdcard_available, self.configured_default, self.storage_default_value = storage_configuration()
+
     def compose(self) -> ComposeResult:
         yield Header()
         with VerticalScroll():
@@ -124,8 +204,8 @@ class DownloadScreen(BackScreen):
             )
             yield Static("Storage")
             yield Select(
-                [(label, value) for label, value in STORAGE],
-                value="internal",
+                self.storage_options,
+                value=self.storage_default_value,
                 id="storage",
             )
             yield Static("URL")
@@ -159,29 +239,25 @@ class DownloadScreen(BackScreen):
 
         type_value = self.query_one("#type", Select).value
         storage_value = self.query_one("#storage", Select).value
+        if storage_value == "__unavailable__":
+            self.notify(
+                "Configured microSD storage is unavailable. Select internal or Termux storage.",
+                severity="error",
+            )
+            return
         filename = self.query_one("#filename", Input).value.strip()
         output = self.query_one("#output", Input).value.strip()
 
-        args = [
-            "--type",
-            str(type_value),
-            "--storage",
-            str(storage_value),
-        ]
+        args = ["--type", str(type_value)]
+        if storage_value != "__configured__":
+            args += ["--storage", str(storage_value)]
         if filename:
             args += ["--filename", filename]
         if output:
             args += ["--output", output]
         args.append(url)
 
-        result = run_grab(args)
-        self.app.push_screen(
-            ResultScreen(
-                "Download Result",
-                result.stdout or "(no output)",
-                result.returncode,
-            )
-        )
+        self.request_download(args, f"Download {url}")
 
 
 
@@ -189,6 +265,7 @@ class DiscoveryScreen(BackScreen):
     def __init__(self) -> None:
         super().__init__()
         self.candidates = {}
+        self.storage_options, _, self.sdcard_available, self.configured_default, self.storage_default_value = storage_configuration()
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -198,8 +275,8 @@ class DiscoveryScreen(BackScreen):
             yield Input(placeholder="https://example.org/", id="discovery-url")
             yield Static("Storage")
             yield Select(
-                [(label, value) for label, value in STORAGE],
-                value="internal",
+                self.storage_options,
+                value=self.storage_default_value,
                 id="discovery-storage",
             )
             yield Button("Find Links", id="find-links", variant="primary")
@@ -252,14 +329,17 @@ class DiscoveryScreen(BackScreen):
                 return
             kind, candidate_url = candidate
             storage = self.query_one("#discovery-storage", Select).value
-            result = run_grab(["--type", kind, "--storage", str(storage), candidate_url])
-            self.app.push_screen(
-                ResultScreen(
-                    "Discovery Download Result",
-                    result.stdout or "(no output)",
-                    result.returncode,
+            if storage == "__unavailable__":
+                self.notify(
+                    "Configured microSD storage is unavailable. Select internal or Termux storage.",
+                    severity="error",
                 )
-            )
+                return
+            args = ["--type", kind]
+            if storage != "__configured__":
+                args += ["--storage", str(storage)]
+            args.append(candidate_url)
+            self.request_download(args, f"Download discovered candidate {candidate_url}")
 
 
 class OutputScreen(BackScreen):
@@ -324,13 +404,6 @@ class ConfigurationScreen(BackScreen):
         )
 
     def action_edit(self) -> None:
-        result = run_grab(["--config-show"])
-        if result.returncode != 0:
-            self.notify(
-                "Unable to read the GRAB configuration.",
-                severity="error",
-            )
-            return
         with self.app.suspend():
             subprocess.run([GRAB, "--config"], check=False)
         self.on_mount()
@@ -373,6 +446,16 @@ class GrabITUI(App):
     Screen {
         padding: 1 2;
         align: center top;
+    }
+
+    #confirm-dialog {
+        width: 70;
+        max-width: 90%;
+        height: auto;
+        border: round $accent;
+        background: $surface;
+        padding: 1 2;
+        align: center middle;
     }
 
     #main-menu {

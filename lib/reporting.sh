@@ -16,6 +16,7 @@ Options:
   -q, --quiet            Suppress success message
   -v, --verbose          Verbose diagnostics
       --dry-run          Validate and show intended operation without downloading
+  -y, --yes               Bypass interactive download confirmation for this invocation
       --overwrite        Permit replacing the explicit target filename
       --force-direct     For --video/--audio, skip yt-dlp and use curl directly
       --config           Create/edit the human-readable configuration file

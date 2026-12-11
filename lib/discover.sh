@@ -75,7 +75,7 @@ discover_list() {
   tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/grab-discover.XXXXXX") || return 73
   html="$tmpdir/page"; headers="$tmpdir/headers"; status="$tmpdir/status"; effective="$tmpdir/effective"
   local download_rc=0
-  http_download "$url" "$html" "$headers" "$status" "$effective" >/dev/null || download_rc=$?
+  http_download "$url" "$html" "$headers" "$status" "$effective" 10485760 >/dev/null || download_rc=$?
   if (( download_rc != 0 )); then rm -rf -- "$tmpdir"; return "$download_rc"; fi
   local html_bytes; html_bytes=$(wc -c < "$html" | tr -d ' ')
   if (( html_bytes > 10485760 )); then printf 'grab: discovery page exceeds the 10 MiB inspection limit\n' >&2; rm -rf -- "$tmpdir"; return 65; fi
@@ -89,7 +89,7 @@ discover_list() {
 }
 
 discover_run() {
-  local url="$1" storage="$2" output="$3" rows choice confirm index kind candidate count=0 rc=0
+  local url="$1" storage="$2" output="$3" yes="${4:-0}" dry="${5:-0}" rows choice index kind candidate count=0 rc=0
   local -a selected=()
   rows=$(discover_list "$url") || return $?
   if [[ -z "$rows" ]]; then printf 'No downloadable links were discovered.\n'; return 0; fi
@@ -108,15 +108,17 @@ discover_run() {
       ((count+=1))
     done
   fi
-  printf 'Confirm download of %s candidate(s)? [y/N]: ' "$count"
-  IFS= read -r confirm || return 0
-  [[ "$confirm" == y || "$confirm" == Y || "$confirm" == yes || "$confirm" == YES ]] || { printf 'Download cancelled; nothing downloaded.\n'; return 0; }
+  if [[ "$dry" != 1 ]]; then
+    confirm_download "$yes" "$count selected discovery candidate(s)" || return $?
+  fi
   while IFS=$'\t' read -r index kind candidate; do
     local selected_flag=0 token
     if [[ "$choice" == a || "$choice" == A ]]; then selected_flag=1
     else for token in "${selected[@]}"; do [[ "$token" == "$index" ]] && selected_flag=1; done; fi
     (( selected_flag )) || continue
-    local -a args=(--type "$kind")
+    local -a args=(--yes)
+    [[ "$dry" == 1 ]] && args+=(--dry-run)
+    args+=(--type "$kind")
     [[ -n "$storage" ]] && args+=(--storage "$storage")
     [[ -n "$output" ]] && args+=(--output "$output")
     args+=("$candidate")

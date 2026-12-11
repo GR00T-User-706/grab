@@ -7,6 +7,15 @@ if [[ -d "$SELF_DIR/../lib/grab" ]]; then LIB_DIR="$(cd "$SELF_DIR/../lib/grab" 
 elif [[ -d "$SELF_DIR/../lib" ]]; then LIB_DIR="$(cd "$SELF_DIR/../lib" && pwd -P)"
 elif [[ -n "${PREFIX:-}" && -d "$PREFIX/lib/grab" ]]; then LIB_DIR="$PREFIX/lib/grab"
 else printf 'grab: cannot locate installed modules\n' >&2; exit 70; fi
+if [[ -f "$SELF_DIR/../VERSION" ]]; then
+  GRAB_VERSION_FILE="$SELF_DIR/../VERSION"
+elif [[ -n "${PREFIX:-}" && -f "$PREFIX/share/doc/grab/VERSION" ]]; then
+  GRAB_VERSION_FILE="$PREFIX/share/doc/grab/VERSION"
+elif [[ -f "$LIB_DIR/../../share/doc/grab/VERSION" ]]; then
+  GRAB_VERSION_FILE="$LIB_DIR/../../share/doc/grab/VERSION"
+else
+  GRAB_VERSION_FILE=''
+fi
 for module in logging validation config destinations filenames http downloader media notifications pages site_mirror reporting discover arguments; do
   # shellcheck source=/dev/null
   source "$LIB_DIR/$module.sh"

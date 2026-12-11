@@ -43,7 +43,7 @@ Exit GRABITUI.
 .SH NAVIGATION
 Secondary screens provide a Back action. The Escape key returns to the previous screen.
 .SH STORAGE
-Android internal storage is the default root. The microSD root is device-specific and must be configured in GRAB's configuration before it can be selected. Termux private storage uses the current user's home directory.
+Android internal storage is the default root. The microSD root must be configured as an absolute path to an existing, writable directory before it can be selected. Storage forms start with the configured default and do not override it unless the user selects another root. When confirmation is enabled, GRABITUI displays a confirmation screen before transferring a download. Termux private storage uses the current user's home directory.
 .SH FILES
 .TP
 .I ~/.config/grab/grab.conf
@@ -54,3 +54,6 @@ GRAB configuration file.
 Project versioning is maintained by SemVer Forge.
 .SH EXIT STATUS
 GRABITUI returns a nonzero status when it cannot start because a required runtime dependency is missing or the application cannot be initialized.
+
+.PP
+If the configured default is microSD but its path is not currently an absolute, existing, writable directory, GRABITUI marks that default unavailable and requires another storage root to be selected before submission.

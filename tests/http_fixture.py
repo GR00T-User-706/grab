@@ -13,6 +13,26 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Disposition', 'attachment; filename="fixture.txt"')
         self.end_headers()
     def do_GET(self):
+        if self.path == '/large-unknown':
+            self.protocol_version = "HTTP/1.1"
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html')
+            self.send_header('Transfer-Encoding', 'chunked')
+            self.end_headers()
+            chunk = b'x' * 65536
+            for _ in range(320):
+                try:
+                    self.wfile.write(("%x\r\n" % len(chunk)).encode('ascii') + chunk + b"\r\n")
+                    self.wfile.flush()
+                    import time
+                    time.sleep(0.005)
+                except (BrokenPipeError, ConnectionResetError):
+                    break
+            try:
+                self.wfile.write(b"0\r\n\r\n")
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            return
         if self.path == '/page':
             body = b'''<!doctype html><html><body>
             <a href="file.zip">archive</a>

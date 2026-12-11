@@ -27,4 +27,15 @@ if grep -Eiq 'mailto:|javascript:' <<< "$output"; then
   printf 'unsafe/non-HTTP link appeared in discovery results\n' >&2
   exit 1
 fi
-printf 'Discovery tests passed: relative resolution, protocol-relative URLs, filtering, and HTML candidate extraction.\n'
+if bash "$ROOT/bin/grab" --discover-list "http://127.0.0.1:$port/large-unknown" >/dev/null 2>&1; then
+  printf 'oversized unknown-length discovery response was accepted\n' >&2
+  exit 1
+else
+  rc=$?
+  [[ "$rc" == 63 ]] || { printf 'expected size-limit exit 63, got %s\n' "$rc" >&2; exit 1; }
+fi
+dry_output="$TMP/dry-run-output"
+printf '1\n' | HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/config" XDG_STATE_HOME="$TMP/state" bash "$ROOT/bin/grab" --dry-run --discover "http://127.0.0.1:$port/page" --output "$dry_output" > "$TMP/dry-run.log"
+grep -Fq 'DRY RUN:' "$TMP/dry-run.log"
+[[ ! -e "$dry_output" ]]
+printf 'Discovery tests passed: URL resolution, filtering, extraction, streaming size cap, and dry-run safety.\n'

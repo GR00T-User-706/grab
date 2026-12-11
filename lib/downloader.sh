@@ -1,8 +1,8 @@
 download_generic() {
   local url="$1" type="$2" outdir="$3" explicit="$4" dry="$5" verbose="$6"
   local headers status effective disposition ctype name final tmpdir tmpfile statusfile effectivefile headerfile retries=0 rc=0
-  ensure_destination "$outdir" || return 73
   if [[ "$dry" == 1 ]]; then printf 'DRY RUN: %s -> %s\n' "$(sanitize_url "$url")" "$outdir"; return 0; fi
+  ensure_destination "$outdir" || return 73
   tmpdir=$(mktemp -d "$outdir/.grab.XXXXXX") || { printf 'grab: cannot create temporary directory in destination\n' >&2; return 73; }
   headerfile="$tmpdir/headers"; statusfile="$tmpdir/status"; effectivefile="$tmpdir/effective"; tmpfile="$tmpdir/payload"
   if [[ "$verbose" == 1 ]]; then printf 'grab: inspecting %s\n' "$(sanitize_url "$url")" >&2; fi
@@ -37,6 +37,7 @@ download_generic() {
   else
     rc=$?; status=$(cat "$statusfile" 2>/dev/null || true)
     log_event ERROR "$type" "$url" "$outdir" "$name" "$status" "$rc" "${retries:-0}" failed 'transfer failed'
+    notify_download_failure "$name" "$rc" 'transfer failed'
     rm -rf -- "$tmpdir"; return "$rc"
   fi
 }

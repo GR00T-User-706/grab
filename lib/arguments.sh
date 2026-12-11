@@ -1,14 +1,12 @@
 grab_main() {
-  local type=generic url='' output='' filename='' quiet=0 verbose=0 dry=0 overwrite=0 force_direct=0 op='download' arg endopts=0 type_seen=0 storage=''
-  config_load || return 78
-  log_init
+  local type=generic url='' output='' filename='' quiet=0 verbose=0 dry=0 overwrite=0 force_direct=0 yes=0 op='download' arg endopts=0 type_seen=0 storage=''
   while (($#)); do
     arg="$1"; shift
     if (( ! endopts )); then
       case "$arg" in
         --) endopts=1; continue;;
         --help|-h) print_help; return 0;;
-        --version) cat "${LIB_DIR%/lib/grab}/VERSION" 2>/dev/null || printf 'unknown\n'; return 0;;
+        --version) [[ -n "${GRAB_VERSION_FILE:-}" && -f "$GRAB_VERSION_FILE" ]] && cat "$GRAB_VERSION_FILE" || printf 'unknown\n'; return 0;;
         --check) op=check; continue;;
         --logs) op=logs; continue;;
         --errors) op=errors; continue;;
@@ -36,11 +34,16 @@ grab_main() {
         --dry-run) dry=1; continue;;
         --overwrite) overwrite=1; continue;;
         --force-direct) force_direct=1; continue;;
+        --yes|-y) yes=1; continue;;
         -*) printf 'grab: unknown option: %s\nUse --help for usage.\n' "$arg" >&2; return 2;;
       esac
     fi
     if [[ -z "$url" ]]; then url="$arg"; else printf 'grab: unexpected extra argument: %s\n' "$arg" >&2; return 2; fi
   done
+
+  if [[ "$op" == config-edit ]]; then config_edit; return $?; fi
+  config_load || return 78
+  log_init
 
   case "$op" in
     check) check_environment; return $?;;
@@ -54,9 +57,12 @@ grab_main() {
     discover)
       [[ -n "$url" ]] || { printf 'grab: --discover requires a page URL\n' >&2; return 2; }
       case "$storage" in ''|primary|internal|sdcard|termux) ;; *) printf 'grab: unsupported storage: %s\n' "$storage" >&2; return 2;; esac
-      if [[ -n "$storage" ]]; then GRAB_STORAGE_DEFAULT="$storage"; fi
+      if [[ -n "$storage" ]]; then
+        GRAB_STORAGE_DEFAULT="$storage"
+        [[ "$storage" != sdcard ]] || storage_available sdcard || { printf 'grab: microSD storage is not configured as an absolute, existing, writable directory\n' >&2; return 73; }
+      fi
       if [[ -n "$output" && "$output" != /* ]]; then output="$PWD/$output"; fi
-      discover_run "$url" "$storage" "$output"; return $?;;
+      discover_run "$url" "$storage" "$output" "$yes" "$dry"; return $?;;
     discover-list)
       [[ -n "$url" ]] || { printf 'grab: --discover-list requires a page URL\n' >&2; return 2; }
       discover_list "$url"; return $?;;
@@ -72,7 +78,10 @@ grab_main() {
     return 2
   fi
 
-  if [[ -n "$storage" ]]; then GRAB_STORAGE_DEFAULT="$storage"; fi
+  if [[ -n "$storage" ]]; then
+    GRAB_STORAGE_DEFAULT="$storage"
+    [[ "$storage" != sdcard ]] || storage_available sdcard || { printf 'grab: microSD storage is not configured as an absolute, existing, writable directory\n' >&2; return 73; }
+  fi
   if [[ -n "$output" ]]; then
     [[ "$output" == /* ]] || output="$PWD/$output"
   else
@@ -90,6 +99,10 @@ grab_main() {
     GRAB_OVERWRITE_TARGET=''
   fi
 
+  if (( ! dry )); then
+    confirm_download "$yes" "$type download from $(sanitize_url "$url") to $output" || return $?
+  fi
+
   local rc=0
   GRAB_QUIET="$quiet"
   case "$type" in
@@ -98,4 +111,20 @@ grab_main() {
     page|generic|image|document|script|archive) download_generic "$url" "$type" "$output" "$filename" "$dry" "$verbose" || rc=$?;;
   esac
   return "$rc"
+}
+
+confirm_download() {
+  local bypass="${1:-0}" description="${2:-download}" answer
+  (( bypass == 1 )) && return 0
+  [[ "${GRAB_CONFIRM_DOWNLOADS:-1}" == 0 ]] && return 0
+  if [[ ! -t 0 ]]; then
+    printf 'grab: confirmation is enabled but no interactive terminal is available; use --yes or set [download] confirm=false\n' >&2
+    return 64
+  fi
+  printf 'Proceed with %s? [y/N]: ' "$description"
+  IFS= read -r answer || return 64
+  case "$answer" in
+    y|Y|yes|YES|Yes) return 0;;
+    *) printf 'Download cancelled; nothing was transferred.\n'; return 1;;
+  esac
 }

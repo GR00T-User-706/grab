@@ -23,6 +23,7 @@ config_defaults() {
   GRAB_MAX_RETRY_DELAY=20
   GRAB_USER_AGENT='grab (Termux; curl)'
   GRAB_COLLISION_POLICY=unique
+  GRAB_CONFIRM_DOWNLOADS=1
   GRAB_LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/grab/logs"
   GRAB_LOG_MAX_BYTES=1048576
   GRAB_LOG_LINES=100
@@ -78,6 +79,13 @@ _config_apply_key() {
     retry.max_delay) GRAB_MAX_RETRY_DELAY="$val";;
     user.user_agent|user_agent) GRAB_USER_AGENT="$val";;
     user.collision_policy|collision_policy) GRAB_COLLISION_POLICY="$val";;
+    download.confirm)
+      case "${val,,}" in
+        true|yes|1) GRAB_CONFIRM_DOWNLOADS=1;;
+        false|no|0) GRAB_CONFIRM_DOWNLOADS=0;;
+        *) GRAB_CONFIRM_DOWNLOADS="$val";;
+      esac
+      ;;
     logs.directory) GRAB_LOG_DIR="$val";;
     logs.max_bytes) GRAB_LOG_MAX_BYTES="$val";;
     logs.lines) GRAB_LOG_LINES="$val";;
@@ -126,6 +134,10 @@ config_validate() {
     printf 'grab: GRAB_COLLISION_POLICY must be unique or fail\n' >&2
     return 2
   }
+  [[ "$GRAB_CONFIRM_DOWNLOADS" == 0 || "$GRAB_CONFIRM_DOWNLOADS" == 1 ]] || {
+    printf 'grab: download.confirm must be true or false\n' >&2
+    return 2
+  }
   case "$GRAB_STORAGE_DEFAULT" in primary|internal|sdcard|termux) ;; *)
     printf 'grab: storage.default must be primary, internal, sdcard, or termux\n' >&2; return 2;;
   esac
@@ -136,10 +148,7 @@ config_validate() {
     printf 'grab: configured microSD root must be absolute or blank: %s\n' "$GRAB_STORAGE_SDCARD" >&2
     return 2
   }
-  if [[ "$GRAB_STORAGE_DEFAULT" == sdcard && -z "$GRAB_STORAGE_SDCARD" ]]; then
-    printf 'grab: storage.default=sdcard requires storage.sdcard to be configured\n' >&2
-    return 2
-  fi
+  # A configured default may be temporarily unavailable; selection is rejected at use time.
   for d in "$GRAB_DEFAULT_DIR" "$GRAB_DEST_VIDEO" "$GRAB_DEST_AUDIO" "$GRAB_DEST_IMAGE" "$GRAB_DEST_DOCUMENT" "$GRAB_DEST_PAGE" "$GRAB_DEST_SITE" "$GRAB_DEST_SCRIPT" "$GRAB_DEST_ARCHIVE"; do
     [[ "$d" != *$'\n'* && "$d" != *$'\r'* ]] || { printf 'grab: invalid destination: %s\n' "$d" >&2; return 2; }
   done
@@ -173,9 +182,12 @@ config_write_default() {
 
 [storage]
 primary=/storage/emulated/0
-sdcard=
+# sdcard=/path/to/XYZ
 termux=$HOME
 default=primary
+
+[download]
+confirm=true
 
 [destination]
 generic=Download
@@ -233,7 +245,7 @@ config_show() {
   printf 'Configuration file: %s (%s)\n' "$CONFIG_FILE" "$([[ $GRAB_CONFIG_LOADED == 1 ]] && printf loaded || printf defaults)"
   printf 'Storage:\n  primary=%s\n  sdcard=%s\n  termux=%s\n  default=%s\n' "$GRAB_STORAGE_PRIMARY" "$GRAB_STORAGE_SDCARD" "$GRAB_STORAGE_TERMUX" "$GRAB_STORAGE_DEFAULT"
   local k
-  for k in GRAB_DEFAULT_DIR GRAB_DEST_VIDEO GRAB_DEST_AUDIO GRAB_DEST_IMAGE GRAB_DEST_DOCUMENT GRAB_DEST_PAGE GRAB_DEST_SITE GRAB_DEST_SCRIPT GRAB_DEST_ARCHIVE GRAB_CONNECT_TIMEOUT GRAB_TIMEOUT GRAB_RETRIES GRAB_RETRY_DELAY GRAB_MAX_RETRY_DELAY GRAB_USER_AGENT GRAB_COLLISION_POLICY GRAB_LOG_DIR GRAB_LOG_MAX_BYTES GRAB_LOG_LINES GRAB_MIRROR_DEPTH GRAB_MIRROR_RATE GRAB_MIRROR_DOMAINS GRAB_YTDLP_PATH GRAB_FFMPEG_PATH GRAB_WGET_PATH; do
+  for k in GRAB_DEFAULT_DIR GRAB_DEST_VIDEO GRAB_DEST_AUDIO GRAB_DEST_IMAGE GRAB_DEST_DOCUMENT GRAB_DEST_PAGE GRAB_DEST_SITE GRAB_DEST_SCRIPT GRAB_DEST_ARCHIVE GRAB_CONNECT_TIMEOUT GRAB_TIMEOUT GRAB_RETRIES GRAB_RETRY_DELAY GRAB_MAX_RETRY_DELAY GRAB_USER_AGENT GRAB_COLLISION_POLICY GRAB_CONFIRM_DOWNLOADS GRAB_LOG_DIR GRAB_LOG_MAX_BYTES GRAB_LOG_LINES GRAB_MIRROR_DEPTH GRAB_MIRROR_RATE GRAB_MIRROR_DOMAINS GRAB_YTDLP_PATH GRAB_FFMPEG_PATH GRAB_WGET_PATH; do
     printf '%s=%q\n' "$k" "${!k}"
   done
   printf 'Precedence: command line > user config > built-in defaults\n'

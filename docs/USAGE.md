@@ -32,11 +32,13 @@ grab --storage sdcard --archive 'https://example.org/archive.tar.xz'
 grab --storage termux --script 'https://example.org/setup.sh'
 ```
 
-The microSD mount path is configured in `~/.config/grab/grab.conf`. Use `grab --config` to create/edit that file and `grab --config-show` to inspect the effective configuration.
+The microSD path is configured in `~/.config/grab/grab.conf`. It must be an absolute path to an existing, writable directory. Use `grab --config` to create/edit that file and `grab --config-show` to inspect the effective configuration.
+
+Downloads ask for confirmation by default. Use `--yes` to bypass confirmation for one invocation, or set `[download] confirm=false` to disable it in configuration. Non-interactive downloads fail closed unless one of those bypasses is used. Dry runs never prompt or transfer data.
 
 
 ## URL discovery
 
-Use `grab --discover 'https://example.org/'` to fetch an HTML page and inspect its links. GRAB resolves relative and protocol-relative links, filters non-HTTP targets, classifies common file extensions, and displays up to 200 candidates. Select candidate numbers, then confirm the download operation separately. Entering `n` or pressing Enter at either prompt downloads nothing.
+Use `grab --discover 'https://example.org/'` to fetch an HTML page and inspect its links. GRAB resolves relative and protocol-relative links, filters non-HTTP targets, classifies common file extensions, and displays up to 200 candidates. Select candidate numbers, then confirm the download operation separately unless confirmation is disabled in configuration or `--yes` is supplied. Entering `n` or pressing Enter at the selection prompt downloads nothing. `--dry-run --discover URL` preserves dry-run behavior for selected candidates and never transfers them.
 
 `grab --discover-list URL` emits tab-separated candidate records for frontends such as GRABITUI. It only inspects the page; it never downloads a discovered candidate. Discovery is limited to the supplied page and does not recursively crawl linked pages. HTML inspection is capped at 10 MiB. Downloaded content is never executed.
