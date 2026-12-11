@@ -324,13 +324,6 @@ class ConfigurationScreen(BackScreen):
         )
 
     def action_edit(self) -> None:
-        result = run_grab(["--config-show"])
-        if result.returncode != 0:
-            self.notify(
-                "Unable to read the GRAB configuration.",
-                severity="error",
-            )
-            return
         with self.app.suspend():
             subprocess.run([GRAB, "--config"], check=False)
         self.on_mount()

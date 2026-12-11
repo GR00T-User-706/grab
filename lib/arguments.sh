@@ -1,7 +1,5 @@
 grab_main() {
   local type=generic url='' output='' filename='' quiet=0 verbose=0 dry=0 overwrite=0 force_direct=0 op='download' arg endopts=0 type_seen=0 storage=''
-  config_load || return 78
-  log_init
   while (($#)); do
     arg="$1"; shift
     if (( ! endopts )); then
@@ -41,6 +39,10 @@ grab_main() {
     fi
     if [[ -z "$url" ]]; then url="$arg"; else printf 'grab: unexpected extra argument: %s\n' "$arg" >&2; return 2; fi
   done
+
+  if [[ "$op" == config-edit ]]; then config_edit; return $?; fi
+  config_load || return 78
+  log_init
 
   case "$op" in
     check) check_environment; return $?;;
