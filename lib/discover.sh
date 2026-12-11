@@ -75,7 +75,7 @@ discover_list() {
   tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/grab-discover.XXXXXX") || return 73
   html="$tmpdir/page"; headers="$tmpdir/headers"; status="$tmpdir/status"; effective="$tmpdir/effective"
   local download_rc=0
-  http_download "$url" "$html" "$headers" "$status" "$effective" >/dev/null || download_rc=$?
+  http_download "$url" "$html" "$headers" "$status" "$effective" 10485760 >/dev/null || download_rc=$?
   if (( download_rc != 0 )); then rm -rf -- "$tmpdir"; return "$download_rc"; fi
   local html_bytes; html_bytes=$(wc -c < "$html" | tr -d ' ')
   if (( html_bytes > 10485760 )); then printf 'grab: discovery page exceeds the 10 MiB inspection limit\n' >&2; rm -rf -- "$tmpdir"; return 65; fi
