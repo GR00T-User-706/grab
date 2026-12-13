@@ -253,8 +253,10 @@ class DownloadProgressScreen(BackScreen):
                 chunk = await self.process.stdout.read(2048)
                 if not chunk:
                     break
-                self.output += chunk.decode("utf-8", errors="replace")
-                self.query_one("#download-output", Static).update(self.output[-12000:])
+                self.output = (
+                    self.output + chunk.decode("utf-8", errors="replace")
+                )[-12000:]
+                self.query_one("#download-output", Static).update(self.output)
 
             returncode = await self.process.wait()
             self.app.switch_screen(
