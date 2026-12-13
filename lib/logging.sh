@@ -33,8 +33,8 @@ log_event() {
   message=${message//$'\n'/ }; message=${message//$'\r'/ }
   line=$(printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$ts" "$level" "$op" "$safeurl" "$dest" "$file" "$status" "$curlcode" "$retries" "$result: $message")
   if (( ! GRAB_LOG_FAILURE )); then
-    printf '%s\n' "$line" >> "$GRAB_OP_LOG" 2>/dev/null || GRAB_LOG_FAILURE=1
-    if [[ "$level" == ERROR || "$level" == FATAL ]]; then printf '%s/n' "$line" >> "$GRAB_ERR_LOG" 2>/dev/null || GRAB_LOG_FAILURE=1; fi
+    printf '%s' "$line" >> "$GRAB_OP_LOG" 2>/dev/null || GRAB_LOG_FAILURE=1
+    if [[ "$level" == ERROR || "$level" == FATAL ]]; then printf '%s' "$line" >> "$GRAB_ERR_LOG" 2>/dev/null || GRAB_LOG_FAILURE=1; fi
   fi
 }
 show_logs() {
@@ -46,6 +46,6 @@ show_logs() {
 }
 clear_logs() {
   local d="$GRAB_LOG_DIR"
-  [[ "$d" == /* && "$d" != / && "$d" != "$HOME" ]] || { printf 'grab: refusing unsafe log path: %s\n' "$d" >&2; return 1; }
+  [[ "$d" == /* && "$d" != / && "$d" != "$HOME" && ! -L "$d" ]] || { printf 'grab: refusing unsafe log path: %s\n' "$d" >&2; return 1; }
   rm -f -- "$d/grab.log" "$d/grab.log.1" "$d/errors.log" "$d/errors.log.1"
 }
