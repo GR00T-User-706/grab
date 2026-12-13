@@ -3,3 +3,4 @@ dist/
 *.log
 *.tmp
 __pycache__/
+.logs/
