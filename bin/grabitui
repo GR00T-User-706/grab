@@ -8,20 +8,6 @@ import signal
 import subprocess
 import sys
 
-try:
-    from textual.app import App, ComposeResult
-    from textual.containers import Container, Horizontal, VerticalScroll
-    from textual.screen import ModalScreen, Screen
-    from textual.widgets import Button, Footer, Header, Input, Select, Static
-except ImportError:
-    logging.exception("Textual import failed")
-    print(
-        "grabitui: Textual is required. Install it with: "
-        "python -m pip install textual",
-        file=sys.stderr,
-    )
-    raise SystemExit(1)
-
 GRAB = os.environ.get("GRAB_BIN", "grab")
 
 
@@ -47,6 +33,20 @@ def configure_error_logging():
 
 
 PYTHON_LOG = configure_error_logging()
+
+try:
+    from textual.app import App, ComposeResult
+    from textual.containers import Container, Horizontal, VerticalScroll
+    from textual.screen import ModalScreen, Screen
+    from textual.widgets import Button, Footer, Header, Input, Select, Static
+except ImportError:
+    logging.exception("Textual import failed")
+    print(
+        "grabitui: Textual is required. Install it with: "
+        "python -m pip install textual",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
 
 TYPES = [
     ("Generic", "generic"),
@@ -272,7 +272,6 @@ class DownloadProgressScreen(BackScreen):
             )
             cancel_button = self.query_one("#cancel-download", Button)
             cancel_button.label = "Back"
-            cancel_button.variant = "default"
         except Exception:
             logging.exception("Unexpected error while running grab-cli download")
             await self._terminate_process()
