@@ -303,13 +303,17 @@ class DownloadProgressScreen(BackScreen):
         try:
             await asyncio.wait_for(process.wait(), timeout=3)
         except asyncio.TimeoutError:
+            pass
+
+        if os.name == "posix":
             try:
-                if os.name == "posix":
-                    os.killpg(process.pid, signal.SIGKILL)
-                else:
-                    process.kill()
+                os.killpg(process.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
+        elif process.returncode is None:
+            process.kill()
+
+        if process.returncode is None:
             await process.wait()
 
     def action_cancel_download(self) -> None:
