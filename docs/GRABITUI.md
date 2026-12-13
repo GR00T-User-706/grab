@@ -72,3 +72,21 @@ Both storage selectors start with GRAB's configured default and do not pass a st
 
 
 If the configured default is microSD but its path is missing or not writable, the selector marks that default unavailable and blocks submission until another storage root is selected. It never silently falls back to a different destination.
+
+
+## Download execution and cancellation
+
+Downloads run asynchronously so the Textual event loop remains responsive while grab-cli is working. The progress screen displays combined CLI output as it arrives. Terminal resize, redraw, and keyboard events continue to be processed during the transfer.
+
+Press Escape or choose Cancel Download to stop the active transfer. GRABITUI sends SIGTERM to the download process group, waits briefly, then sends SIGKILL to any remaining processes in that group. A cancelled transfer is not reported as a successful download.
+
+## Python diagnostics
+
+GRABITUI writes its own Python error log separately from the GRAB CLI operation logs:
+
+- `$XDG_STATE_HOME/grab/logs/grabitui.log` when `XDG_STATE_HOME` is set.
+- Otherwise, `~/.local/state/grab/logs/grabitui.log`.
+
+The log directory is created with owner-only permissions and the log file is restricted to the owner. Startup/import failures, unexpected download-worker exceptions, and uncaught top-level exceptions are recorded there. If the log cannot be created, errors remain available through the launch terminal's stderr.
+
+The CLI's combined stdout/stderr remains visible in the download progress and result screens. The CLI's own operation and error logs remain separate.
