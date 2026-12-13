@@ -45,10 +45,14 @@ discover_classify_url() {
 discover_extract_links() {
   local html_file="$1" attr_re
   attr_re="(href|src|data-src|poster)[[:space:]]*=[[:space:]]*(\"[^\"]*\"|'[^']*'|[^[:space:]>]+)"
-  tr '\n' ' ' < "$html_file" \
-    | sed 's/</\n</g' \
-    | grep -Eoi "$attr_re" \
-    | sed -E "s/^[^=]*=[[:space:]]*//; s/^[\"']//; s/[\"']$//"
+  {
+    tr '\n' ' ' < "$html_file" \
+      | sed 's/</\n</g' \
+      | grep -Eoi "$attr_re" \
+      | sed -E "s/^[^=]*=[[:space:]]*//; s/^[\"']//; s/[\"']$//" || true
+    grep -Eo 'https?://[^"<>[:space:]]+' "$html_file" \
+      | sed "s/[),;']*$//" || true
+  }
 }
 
 discover_candidates() {
@@ -124,5 +128,72 @@ discover_run() {
     args+=("$candidate")
     grab_main "${args[@]}" || rc=$?
   done <<< "$rows"
+  return "$rc"
+}
+
+
+discover_filter_extension() {
+  local rows="$1" extension="$2" index kind candidate path lower
+  while IFS=$'\t' read -r index kind candidate; do
+    [[ -n "$candidate" ]] || continue
+    path="${candidate%%\?*}"
+    path="${path%%#*}"
+    lower="${path,,}"
+    [[ "$lower" == *."$extension" ]] || continue
+    printf '%s\t%s\t%s\n' "$index" "$kind" "$candidate"
+  done <<< "$rows"
+}
+
+discover_match_run() {
+  local url="$1" extension="$2" storage="$3" output="$4" yes="$5" dry="$6"
+  local rows matches index kind candidate count=0 rc=0 confirm_rc candidate_rc
+  extension="${extension#.}"
+  extension="${extension,,}"
+  [[ "$extension" =~ ^[a-z0-9]{1,12}$ ]] || {
+    printf 'grab: discovery match must be a file extension such as mp4 or zip\n' >&2
+    return 2
+  }
+  rows=$(discover_list "$url") || return $?
+  matches=$(discover_filter_extension "$rows" "$extension")
+  count=$(printf '%s\n' "$matches" | awk 'NF { n++ } END { print n+0 }')
+  if (( count == 0 )); then
+    printf 'No .%s URLs found in the page source.\n' "$extension"
+    log_event INFO discover-match "$url" "$output" "" "" 0 0 no-match "extension=.$extension"
+    return 0
+  fi
+  printf 'Found %s .%s match(es). Each candidate will be handled separately.\n' "$count" "$extension"
+  while IFS=$'\t' read -r index kind candidate; do
+    [[ -n "$candidate" ]] || continue
+    printf '\n[%s/%s] %s\n' "$index" "$count" "$candidate"
+    if [[ "$dry" != 1 ]]; then
+      if confirm_download "$yes" "discovered .$extension URL $candidate"; then
+        log_event INFO discover-match "$candidate" "$output" "" "" 0 0 accepted "extension=.$extension"
+      else
+        confirm_rc=$?
+        if (( confirm_rc == 1 )); then
+          printf 'Skipped.\n'
+          log_event INFO discover-match "$candidate" "$output" "" "" 0 0 declined "extension=.$extension"
+          continue
+        fi
+        log_event ERROR discover-match "$candidate" "$output" "" "" "$confirm_rc" 0 0 failed "confirmation unavailable"
+        rc="$confirm_rc"
+        continue
+      fi
+    else
+      log_event INFO discover-match "$candidate" "$output" "" "" 0 0 dry-run "extension=.$extension"
+    fi
+    local -a args=(--yes --type "$kind")
+    [[ "$dry" == 1 ]] && args+=(--dry-run)
+    [[ -n "$storage" ]] && args+=(--storage "$storage")
+    [[ -n "$output" ]] && args+=(--output "$output")
+    args+=("$candidate")
+    if grab_main "${args[@]}"; then
+      [[ "$dry" == 1 ]] || log_event INFO discover-match "$candidate" "$output" "" "" 0 0 success "extension=.$extension"
+    else
+      candidate_rc=$?
+      log_event ERROR discover-match "$candidate" "$output" "" "" "$candidate_rc" 0 0 failed "download failed"
+      rc="$candidate_rc"
+    fi
+  done <<< "$matches"
   return "$rc"
 }

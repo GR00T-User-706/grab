@@ -2,6 +2,27 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT/lib/validation.sh"
+source "$ROOT/lib/logging.sh"
+source "$ROOT/lib/discover.sh"
+
+unit_log=$(mktemp)
+DISCOVER_TEST_CONFIRM_COUNT=0
+DISCOVER_TEST_DOWNLOAD_COUNT=0
+discover_list() { printf '1\tarchive\thttps://example.org/one.zip\n2\tarchive\thttps://example.org/two.zip\n'; }
+confirm_download() {
+  ((DISCOVER_TEST_CONFIRM_COUNT+=1))
+  (( DISCOVER_TEST_CONFIRM_COUNT == 1 )) && return 1
+  return 0
+}
+grab_main() { ((DISCOVER_TEST_DOWNLOAD_COUNT+=1)); return 0; }
+log_event() { printf '%s\t%s\n' "$2" "$9" >> "$unit_log"; }
+discover_match_run 'https://example.org/' zip '' '' 0 0 >/dev/null
+[[ "$DISCOVER_TEST_CONFIRM_COUNT" == 2 ]]
+[[ "$DISCOVER_TEST_DOWNLOAD_COUNT" == 1 ]]
+grep -Fq $'discover-match\tdeclined' "$unit_log"
+grep -Fq $'discover-match\tsuccess' "$unit_log"
+rm -f "$unit_log"
+source "$ROOT/lib/logging.sh"
 source "$ROOT/lib/discover.sh"
 [[ "$(discover_resolve_url 'https://example.org/a/b/page.html' '../docs/file.pdf?x=1')" == 'https://example.org/a/docs/file.pdf?x=1' ]]
 [[ "$(discover_resolve_url 'https://example.org/a/b/page.html' '/root/file.zip')" == 'https://example.org/root/file.zip' ]]
@@ -19,6 +40,10 @@ GRAB_TEST_PORT_FILE="$PORTFILE" python3 "$ROOT/tests/http_fixture.py" >"$TMP/ser
 for _ in {1..50}; do [[ -s "$PORTFILE" ]] && break; sleep 0.1; done
 [[ -s "$PORTFILE" ]] || { cat "$TMP/server.log" >&2; exit 1; }
 port=$(cat "$PORTFILE")
+match_output=$(HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/config" XDG_STATE_HOME="$TMP/state" bash "$ROOT/bin/grab" --discover-match zip --yes --output "$TMP/matches" "http://127.0.0.1:$port/page")
+grep -Fq 'source-only.zip?token=fixture' <<< "$match_output"
+[[ "$(find "$TMP/matches" -maxdepth 1 -type f | wc -l | tr -d ' ')" == 2 ]]
+grep -Fq $'\tdiscover-match\t' "$TMP/state/grab/logs/grab.log"
 output=$(HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/config" XDG_STATE_HOME="$TMP/state" bash "$ROOT/bin/grab" --discover-list "http://127.0.0.1:$port/page")
 grep -Fq $'\tarchive\thttp://127.0.0.1:' <<< "$output"
 grep -Fq $'\timage\thttp://127.0.0.1:' <<< "$output"

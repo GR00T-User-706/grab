@@ -65,6 +65,9 @@ Inspect one HTML page, display candidate links, and prompt for candidate numbers
 .B --discover-list URL
 Print tab-separated candidate index, type, and URL records for frontends. This mode never downloads candidates.
 .TP
+.B --discover-match EXT PAGE_URL
+Find absolute HTTP(S) URLs in one page's source whose path ends in EXT, then ask separately before each download. Query strings are preserved. Use --yes to bypass each prompt or --dry-run to inspect without downloading. Candidate outcomes are recorded in the GRAB log.
+.TP
 .B --config
 Create the configuration file when missing and open it in $EDITOR.
 .TP

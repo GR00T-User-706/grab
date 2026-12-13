@@ -17,6 +17,7 @@ grab --image 'https://example.org/photo.webp' --output "/storage/emulated/0/Pict
 grab --page 'https://example.org/' --filename index.html
 grab --dry-run --script 'https://example.org/setup.sh'
 grab --discover 'https://example.org/'
+grab --discover-match mp4 'https://example.org/gallery'
 grab -- 'https://example.org/file?download=1&token=abc'
 ```
 
@@ -42,3 +43,8 @@ Downloads ask for confirmation by default. Use `--yes` to bypass confirmation fo
 Use `grab --discover 'https://example.org/'` to fetch an HTML page and inspect its links. GRAB resolves relative and protocol-relative links, filters non-HTTP targets, classifies common file extensions, and displays up to 200 candidates. Select candidate numbers, then confirm the download operation separately unless confirmation is disabled in configuration or `--yes` is supplied. Entering `n` or pressing Enter at the selection prompt downloads nothing. `--dry-run --discover URL` preserves dry-run behavior for selected candidates and never transfers them.
 
 `grab --discover-list URL` emits tab-separated candidate records for frontends such as GRABITUI. It only inspects the page; it never downloads a discovered candidate. Discovery is limited to the supplied page and does not recursively crawl linked pages. HTML inspection is capped at 10 MiB. Downloaded content is never executed.
+
+
+### Source URL matching
+
+Use `grab --discover-match EXT PAGE_URL` for a simple source scan. GRAB fetches the page with curl, finds absolute HTTP(S) URLs in the returned source, filters URLs whose path ends in the requested extension (for example `mp4` or `zip`), and asks separately before each candidate download. Query strings on matched URLs are preserved. Each accepted, declined, failed, or completed candidate is recorded in the normal GRAB log. Use `--yes` to bypass each prompt for that invocation, or `--dry-run` to inspect matches without prompting or downloading. This is a single-page source scan, not a recursive crawler or a JavaScript execution engine.
