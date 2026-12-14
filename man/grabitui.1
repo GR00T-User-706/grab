@@ -57,3 +57,22 @@ GRABITUI returns a nonzero status when it cannot start because a required runtim
 
 .PP
 If the configured default is microSD but its path is not currently an absolute, existing, writable directory, GRABITUI marks that default unavailable and requires another storage root to be selected before submission.
+
+.SH DOWNLOAD EXECUTION
+Downloads run asynchronously. The progress screen displays combined output from
+.B grab
+while the terminal interface remains responsive.
+.PP
+Press Escape or choose Cancel Download to stop an active transfer. GRABITUI sends SIGTERM to the download process group, waits briefly, and then sends SIGKILL to remaining processes in that group.
+.SH DIAGNOSTICS
+GRABITUI writes Python diagnostics separately from the GRAB CLI logs:
+.TP
+.I $XDG_STATE_HOME/grab/logs/grabitui.log
+Used when XDG_STATE_HOME is set.
+.TP
+.I ~/.local/state/grab/logs/grabitui.log
+Default location when XDG_STATE_HOME is not set.
+.PP
+The log directory and file are restricted to the current user. Startup/import failures, unexpected download-worker exceptions, and uncaught top-level exceptions are recorded there. If the log cannot be created, errors remain available on the launch terminal's standard error stream.
+.PP
+Combined stdout and stderr from the grab CLI are displayed in the download progress and result screens. They are not written to the GrabitUI Python error log.

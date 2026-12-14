@@ -216,6 +216,15 @@ All notable changes to GRAB are documented here.
 - add opt-in single-page URL discovery with candidate selection and a separate download confirmation
 - add a GRABITUI Discovery screen backed by the CLI discovery interface
 
+### Fixes
+
+- keep GrabitUI responsive during downloads by running grab-cli asynchronously
+- stream download output in the progress screen and support process-group cancellation
+
+### Diagnostics
+
+- write GrabitUI Python exceptions to a dedicated owner-only log file
+
 
 - Added explicit storage roots for Android internal storage, configurable microSD storage, and Termux private storage.
 - Made Android internal storage the default destination root.

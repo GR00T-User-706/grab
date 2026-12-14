@@ -1,9 +1,38 @@
 #!/data/data/com.termux/files/usr/bin/python
 """Textual frontend for the GRAB CLI."""
 
+import asyncio
+import logging
 import os
+import signal
 import subprocess
 import sys
+
+GRAB = os.environ.get("GRAB_BIN", "grab")
+
+
+def configure_error_logging():
+    state_home = os.environ.get("XDG_STATE_HOME") or os.path.join(
+        os.path.expanduser("~"), ".local", "state"
+    )
+    log_dir = os.path.join(state_home, "grab", "logs")
+    try:
+        os.makedirs(log_dir, mode=0o700, exist_ok=True)
+        os.chmod(log_dir, 0o700)
+        log_path = os.path.join(log_dir, "grabitui.log")
+        handler = logging.FileHandler(log_path, encoding="utf-8")
+        os.chmod(log_path, 0o600)
+        logging.basicConfig(
+            level=logging.ERROR,
+            handlers=[handler],
+            format="%(asctime)s %(levelname)s %(message)s",
+        )
+        return log_path
+    except OSError:
+        return None
+
+
+PYTHON_LOG = configure_error_logging()
 
 try:
     from textual.app import App, ComposeResult
@@ -11,14 +40,13 @@ try:
     from textual.screen import ModalScreen, Screen
     from textual.widgets import Button, Footer, Header, Input, Select, Static
 except ImportError:
+    logging.exception("Textual import failed")
     print(
         "grabitui: Textual is required. Install it with: "
         "python -m pip install textual",
         file=sys.stderr,
     )
     raise SystemExit(1)
-
-GRAB = os.environ.get("GRAB_BIN", "grab")
 
 TYPES = [
     ("Generic", "generic"),
@@ -165,14 +193,7 @@ class BackScreen(Screen):
             if not confirmed:
                 self.notify("Download cancelled.")
                 return
-            result = run_grab(["--yes", *args])
-            self.app.push_screen(
-                ResultScreen(
-                    "Download Result",
-                    result.stdout or "(no output)",
-                    result.returncode,
-                )
-            )
+            self.app.push_screen(DownloadProgressScreen(["--yes", *args]))
 
         _, confirm_enabled, _, _, _ = storage_configuration()
         if confirm_enabled:
@@ -185,6 +206,127 @@ class BackScreen(Screen):
 
     def back_button(self) -> Button:
         return Button("Back", id="back")
+
+
+class DownloadProgressScreen(BackScreen):
+    BINDINGS = [("escape", "cancel_download", "Cancel")]
+
+    def __init__(self, args):
+        super().__init__()
+        self.args = args
+        self.process = None
+        self.worker = None
+        self.cancel_requested = False
+        self.output = ""
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static("Download in progress", classes="screen-title")
+            yield Static("Starting grab-cli...", id="download-status")
+            yield Static("", id="download-output")
+            yield Button("Cancel Download", id="cancel-download", variant="error")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.worker = self.run_worker(
+            self._run_download(),
+            name="grab-download",
+            group="grab-download",
+            exclusive=True,
+            exit_on_error=False,
+        )
+
+    async def _run_download(self) -> None:
+        try:
+            self.process = await asyncio.create_subprocess_exec(
+                GRAB,
+                *self.args,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT,
+                start_new_session=(os.name == "posix"),
+            )
+            self.query_one("#download-status", Static).update(
+                f"Running grab-cli (PID {self.process.pid})..."
+            )
+            while True:
+                chunk = await self.process.stdout.read(2048)
+                if not chunk:
+                    break
+                self.output = (
+                    self.output + chunk.decode("utf-8", errors="replace")
+                )[-12000:]
+                self.query_one("#download-output", Static).update(self.output)
+
+            returncode = await self.process.wait()
+            self.app.switch_screen(
+                ResultScreen(
+                    "Download Result",
+                    self.output or "(no output)",
+                    returncode,
+                )
+            )
+        except asyncio.CancelledError:
+            await self._terminate_process()
+            self.cancel_requested = True
+            self.query_one("#download-status", Static).update(
+                "Download cancelled. The grab-cli process was stopped."
+            )
+            cancel_button = self.query_one("#cancel-download", Button)
+            cancel_button.label = "Back"
+        except Exception:
+            logging.exception("Unexpected error while running grab-cli download")
+            await self._terminate_process()
+            log_location = PYTHON_LOG or "the launch terminal's stderr"
+            self.app.switch_screen(
+                ResultScreen(
+                    "Download Error",
+                    f"GrabitUI encountered a Python error. Details were sent to: "
+                    f"{log_location}\n\n{self.output[-12000:]}",
+                    1,
+                )
+            )
+        finally:
+            self.process = None
+
+    async def _terminate_process(self) -> None:
+        process = self.process
+        if process is None or process.returncode is not None:
+            return
+
+        try:
+            if os.name == "posix":
+                os.killpg(process.pid, signal.SIGTERM)
+            else:
+                process.terminate()
+        except ProcessLookupError:
+            pass
+
+        try:
+            await asyncio.wait_for(process.wait(), timeout=3)
+        except asyncio.TimeoutError:
+            pass
+
+        if os.name == "posix":
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        elif process.returncode is None:
+            process.kill()
+
+        if process.returncode is None:
+            await process.wait()
+
+    def action_cancel_download(self) -> None:
+        if self.cancel_requested:
+            self.app.pop_screen()
+        elif self.worker is not None:
+            self.worker.cancel()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "cancel-download":
+            self.action_cancel_download()
 
 
 class DownloadScreen(BackScreen):
@@ -507,4 +649,8 @@ class GrabITUI(App):
 
 
 if __name__ == "__main__":
-    GrabITUI().run()
+    try:
+        GrabITUI().run()
+    except Exception:
+        logging.exception("GrabitUI terminated with an uncaught Python exception")
+        raise

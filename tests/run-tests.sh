@@ -14,4 +14,10 @@ else
   printf 'FAIL syntax: bin/grabitui\n'
   fail=1
 fi
+if python "$ROOT/tests/test_grabitui_async.py" "$ROOT/bin/grabitui"; then
+  printf 'PASS test_grabitui_async.py\\n'
+else
+  printf 'FAIL test_grabitui_async.py\\n'
+  fail=1
+fi
 exit "$fail"
