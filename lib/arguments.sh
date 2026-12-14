@@ -1,5 +1,5 @@
 grab_main() {
-  local type=generic url='' output='' filename='' quiet=0 verbose=0 dry=0 overwrite=0 force_direct=0 yes=0 op='download' arg endopts=0 type_seen=0 storage=''
+  local type=generic url='' output='' filename='' quiet=0 verbose=0 dry=0 overwrite=0 force_direct=0 yes=0 op='download' arg endopts=0 type_seen=0 storage='' discover_match=''
   while (($#)); do
     arg="$1"; shift
     if (( ! endopts )); then
@@ -17,6 +17,10 @@ grab_main() {
         --list-destinations) op=destinations; continue;;
         --discover) op=discover; continue;;
         --discover-list) op=discover-list; continue;;
+        --discover-match)
+          op=discover-match
+          (($#)) || { printf 'grab: --discover-match requires a file extension such as mp4 or zip\n' >&2; return 2; }
+          discover_match="$1"; shift; continue;;
         --storage)
           (($#)) || { printf 'grab: --storage requires internal, sdcard, or termux\n' >&2; return 2; }
           storage="$1"; shift; continue;;
@@ -65,7 +69,16 @@ grab_main() {
       discover_run "$url" "$storage" "$output" "$yes" "$dry"; return $?;;
     discover-list)
       [[ -n "$url" ]] || { printf 'grab: --discover-list requires a page URL\n' >&2; return 2; }
-      discover_list "$url"; return $?;;
+      discover_list "$url"; return $?;; 
+    discover-match)
+      [[ -n "$url" ]] || { printf 'grab: --discover-match requires a page URL\n' >&2; return 2; }
+      case "$storage" in ''|primary|internal|sdcard|termux) ;; *) printf 'grab: unsupported storage: %s\n' "$storage" >&2; return 2;; esac
+      if [[ -n "$storage" ]]; then
+        GRAB_STORAGE_DEFAULT="$storage"
+        [[ "$storage" != sdcard ]] || storage_available sdcard || { printf 'grab: microSD storage is not configured as an absolute, existing, writable directory\n' >&2; return 73; }
+      fi
+      if [[ -n "$output" && "$output" != /* ]]; then output="$PWD/$output"; fi
+      discover_match_run "$url" "$discover_match" "$storage" "$output" "$yes" "$dry"; return $?;;
   esac
 
   [[ -n "$url" ]] || { printf 'grab: missing URL\nUse --help for usage.\n' >&2; return 2; }

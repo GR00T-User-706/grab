@@ -25,6 +25,7 @@ Options:
       --list-destinations Show configured destinations
       --discover URL       Find links on an HTML page and ask before downloading
       --discover-list URL  Print discovered candidates as TSV for frontends
+      --discover-match EXT Find source URLs ending in EXT and confirm each one separately
   -h, --help             Show help
       --version          Show version
       --check            Check runtime tools and storage readiness

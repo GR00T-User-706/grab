@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Features
+
+- scan page source for extension-matched URLs and confirm/log each candidate independently
+
 ## [1.5.0]
 
 ### Features
