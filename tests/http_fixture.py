@@ -33,6 +33,15 @@ class Handler(BaseHTTPRequestHandler):
             except (BrokenPipeError, ConnectionResetError):
                 pass
             return
+        if self.path == '/many':
+            body = ("<!doctype html><html><body>" + "".join(
+                f'<a href="/candidate-{number:04d}.zip">candidate {number}</a>'
+                for number in range(1, 251)
+            ) + "</body></html>").encode("utf-8")
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers(); self.wfile.write(body); return
         if self.path == '/page':
             port = self.server.server_address[1]
             body = f'''<!doctype html><html><body>
