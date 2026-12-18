@@ -47,6 +47,10 @@ assert "killpg" in called_names(cancel_worker), (
     "Cancellation must stop the download process group, not just the UI task"
 )
 
+assert "LoadingIndicator" in source_path.read_text(encoding="utf-8"), (
+    "Download screen must show an animated activity indicator"
+)
+
 assert "grabitui.log" in source_path.read_text(encoding="utf-8"), (
     "A dedicated GrabitUI Python error log must be configured"
 )
