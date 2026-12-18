@@ -6,6 +6,7 @@
 
 - add standalone Python urlinspect utility for HEAD-only redirect-chain and HTTP status inspection
 - permit inspection of loopback, private-network, and link-local HTTP/HTTPS destinations
+- expose URL inspection through `grab --inspect-url` and the selected-candidate GrabitUI action
 
 - scan page source for extension-matched URLs and confirm/log each candidate independently
 
