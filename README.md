@@ -1,6 +1,6 @@
 # GRAB
 
-GRAB is a modular Bash downloader designed for Termux on Android. It uses `curl` for direct HTTP/HTTPS downloads and supports category-specific destinations, filename collision avoidance, logs, configuration, dry runs, and optional `yt-dlp`/`wget` integrations.
+GRAB is a modular downloader for Termux on Android. The current download engine and primary CLI are Bash/curl; the Textual frontend and the new standalone URL inspector use Python. It uses `curl` for direct HTTP/HTTPS downloads and supports category-specific destinations, filename collision avoidance, logs, configuration, dry runs, and optional `yt-dlp`/`wget` integrations.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ grab --video 'https://example.org/video.mp4'
 grab --force-direct --video 'https://example.org/video?token=abc'
 grab --page 'https://example.org/' --filename index.html
 grab --discover 'https://example.org/'
-grab --discover-match mp4 'https://example.org/gallery'
+grab --discover-match mp4 'https://example.org/gallery'\nurlinspect 'https://example.org/redirect'
 grab --dry-run --archive 'https://example.org/archive.tar.xz'
 grab --check
 grab --logs
@@ -41,7 +41,7 @@ Configuration: `~/.config/grab/grab.conf`. Run `grab --config` to create/edit th
 
 Downloaded scripts are never executed and files are not automatically extracted. URL discovery inspects one HTML page and does not recursively crawl linked pages. `--discover` lists HTML link attributes for explicit selection; `--discover-match EXT URL` also scans raw page source for absolute URLs ending in the requested extension and asks for confirmation separately for each match. Do not run scripts or open downloaded files without inspecting them. HTTP status and metadata do not prove content is safe. Direct `curl` downloads do not extract streaming platforms. For video/audio URLs not recognized as direct files, extraction depends on `yt-dlp` and the platform's permitted access. Use `--force-direct` with `--video` or `--audio` to skip `yt-dlp` and attempt a direct `curl` download, including for signed URLs without a recognizable extension. Website mirroring depends on `wget`, respects robots.txt, uses configured bounds, and cannot guarantee complete mirroring. TLS verification remains enabled by default.
 
-## GRABITUI
+## URL inspection\n\n`urlinspect URL` sends an HTTP HEAD request, follows HTTP/HTTPS redirects, and reports every redirect status and destination plus the final response status and selected headers. It does not read or save response bodies, download files, execute content, or open an external browser. `--json` emits structured output. HEAD-only inspection means servers that reject HEAD may return 403, 405, or 501; urlinspect reports that response rather than silently switching to GET. Loopback, private-network, and link-local destinations are allowed, including services such as `http://127.0.0.1:8080`. Use it only against destinations you intend to inspect.\n\n## GRABITUI
 
 The optional `grabitui` package provides a Textual frontend over `grab-cli`. It collects download type, storage root, URL, filename, and destination choices while leaving the actual download behavior in the CLI. Textual is a runtime dependency and must be installed in the target Python environment.
 
