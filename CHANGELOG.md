@@ -4,6 +4,9 @@
 
 ### Features
 
+- add standalone Python urlinspect utility for HEAD-only redirect-chain and HTTP status inspection
+- permit inspection of loopback, private-network, and link-local HTTP/HTTPS destinations
+
 - scan page source for extension-matched URLs and confirm/log each candidate independently
 
 ## [1.5.0]
