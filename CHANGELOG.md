@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.6.0]
+
+### Features
+
+- match source URLs and confirm each result (5c15d030)
+
+### Fixes
+
+- bound live download output buffer (f065993a)
+- stop remaining download child processes on cancel (ac9dc473)
+- initialize diagnostics before Textual imports (6f1c831a)
+- run downloads asynchronously and log Python errors (2ac32649)
+- write clean log records and reject symlink cleanup (7bdfb546)
+
+### Documentation
+
+- record GrabitUI responsiveness fix (2f568fba)
+- document cancellation and error log paths (55a010ba)
+- document async downloads and Python diagnostics (408ed753)
+
+### Maintenance
+
+- run async download regression checks (dc6fa8ec)
+- guard asynchronous download behavior (acb48c65)
+- version 1.5.0 (b66b4fe7)
+
+
 ## [Unreleased]
 
 ### Features
