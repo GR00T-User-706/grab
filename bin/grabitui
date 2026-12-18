@@ -431,6 +431,7 @@ class DiscoveryScreen(BackScreen):
         self.history = []
         self.current_url = ""
         self.discovery_worker = None
+        self.discovery_process = None
         self.storage_options, _, self.sdcard_available, self.configured_default, self.storage_default_value = storage_configuration()
 
     def compose(self) -> ComposeResult:
@@ -475,6 +476,7 @@ class DiscoveryScreen(BackScreen):
     def on_mount(self) -> None:
         table = self.query_one("#candidate-table", DataTable)
         table.add_columns("No.", "Type", "URL")
+        self.query_one("#discovery-spinner", LoadingIndicator).display = False
         self._show_candidate_rows()
 
     def start_discovery(self, url: str, add_history: bool = True) -> None:
@@ -499,12 +501,14 @@ class DiscoveryScreen(BackScreen):
         )
 
     async def _discover(self, url: str) -> None:
+        process = None
         try:
             process = await asyncio.create_subprocess_exec(
                 GRAB, "--discover-list", url,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.STDOUT,
             )
+            self.discovery_process = process
             output, _ = await process.communicate()
             text_output = output.decode("utf-8", errors="replace")
             if process.returncode != 0:
@@ -536,6 +540,13 @@ class DiscoveryScreen(BackScreen):
             self.query_one("#discovery-spinner", LoadingIndicator).display = False
             self._update_history()
         except asyncio.CancelledError:
+            if process is not None and process.returncode is None:
+                process.terminate()
+                try:
+                    await asyncio.wait_for(process.wait(), timeout=2)
+                except asyncio.TimeoutError:
+                    process.kill()
+                    await process.wait()
             raise
         except Exception:
             logging.exception("Discovery request failed in GrabitUI")
@@ -543,6 +554,9 @@ class DiscoveryScreen(BackScreen):
                 f"Discovery could not run. See {PYTHON_LOG or 'the launch terminal'}."
             )
             self.query_one("#discovery-spinner", LoadingIndicator).display = False
+        finally:
+            if self.discovery_process is process:
+                self.discovery_process = None
 
     def _show_candidate_rows(self) -> None:
         table = self.query_one("#candidate-table", DataTable)
