@@ -53,9 +53,9 @@ if grep -Eiq 'mailto:|javascript:' <<< "$output"; then
   exit 1
 fi
 many_output=$(HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/config" XDG_STATE_HOME="$TMP/state" bash "$ROOT/bin/grab" --discover-list "http://127.0.0.1:$port/many")
-many_count=$(printf '%s\\n' "$many_output" | awk 'NF { count++ } END { print count+0 }')
+many_count=$(printf '%s\n' "$many_output" | awk 'NF { count++ } END { print count+0 }')
 [[ "$many_count" == 250 ]] || {
-  printf 'expected 250 discovery candidates, got %s\\n' "$many_count" >&2
+  printf 'expected 250 discovery candidates, got %s\n' "$many_count" >&2
   exit 1
 }
 if bash "$ROOT/bin/grab" --discover-list "http://127.0.0.1:$port/large-unknown" >/dev/null 2>&1; then
