@@ -45,6 +45,10 @@ Use `grab --discover 'https://example.org/'` to fetch an HTML page and inspect i
 `grab --discover-list URL` emits tab-separated candidate records for frontends such as GRABITUI. It only inspects the page; it never downloads a discovered candidate. Discovery is limited to the supplied page and does not recursively crawl linked pages. HTML inspection is capped at 10 MiB. Downloaded content is never executed.
 
 
+### GRABITUI Discovery workspace
+
+The Discovery screen presents the full candidate list in a table. Search and category filters change only which rows are visible; they do not remove candidates from the loaded result set. Select a row to inspect its URL, download it, or follow it when it is classified as a page. Page navigation maintains a back history. URL inspection is on-demand for the selected candidate only; the interface does not send status requests for every candidate. Discovery fetching runs asynchronously.
+
 ### Source URL matching
 
 Use `grab --discover-match EXT PAGE_URL` for a simple source scan. GRAB fetches the page with curl, finds absolute HTTP(S) URLs in the returned source, filters URLs whose path ends in the requested extension (for example `mp4` or `zip`), and asks separately before each candidate download. Query strings on matched URLs are preserved. Each accepted, declined, failed, or completed candidate is recorded in the normal GRAB log. Use `--yes` to bypass each prompt for that invocation, or `--dry-run` to inspect matches without prompting or downloading. This is a single-page source scan, not a recursive crawler or a JavaScript execution engine.
