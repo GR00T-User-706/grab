@@ -74,6 +74,16 @@ try:
         check=True,
     )
     assert json.loads(json_result.stdout)["status"] == 404
+
+    source_cli_result = subprocess.run(
+        ["bash", str(ROOT / "bin" / "grab"), "--inspect-url", base + "/missing"],
+        text=True,
+        capture_output=True,
+    )
+    assert source_cli_result.returncode == 0, (
+        source_cli_result.returncode, source_cli_result.stdout, source_cli_result.stderr
+    )
+    assert "404" in source_cli_result.stdout, source_cli_result.stdout
 finally:
     server.shutdown()
     server.server_close()
