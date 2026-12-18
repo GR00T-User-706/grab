@@ -444,35 +444,30 @@ class DiscoveryScreen(BackScreen):
                 yield Button("Back to Previous Page", id="history-back", disabled=True)
             yield Static("No discovery results loaded.", id="discovery-status")
             yield Static("Current page: —", id="discovery-breadcrumb")
-            yield TabbedContent(
-                TabPane("Candidates", id="candidate-tab"),
-                TabPane("Page navigation", id="navigation-tab"),
-                TabPane("Selected candidate", id="details-tab"),
-                id="discovery-tabs",
-            )
-            with Container(id="candidate-tab-content"):
-                yield Input(placeholder="Search candidate URLs...", id="candidate-search")
-                yield Select(self.CATEGORIES, value="all", id="candidate-category")
-                yield Static("0 candidates", id="candidate-count")
-                yield DataTable(id="candidate-table", cursor_type="row", zebra_stripes=True)
-            with Container(id="navigation-tab-content"):
-                yield Static(
-                    "Select a candidate classified as a page, then choose Follow Page. "
-                    "Each page is added to this navigation history.",
-                    id="navigation-help",
-                )
-                yield Static("Navigation history is empty.", id="navigation-history")
-                yield Button("Follow Selected Page", id="follow-selected")
-            with Container(id="details-tab-content"):
-                yield Static("Select a candidate from the table.", id="candidate-details")
-                yield Button("Inspect Selected URL", id="inspect-selected")
-                yield Button("Download Selected", id="download-selected", variant="primary")
-                yield Static("Storage destination")
-                yield Select(
-                    self.storage_options,
-                    value=self.storage_default_value,
-                    id="discovery-storage",
-                )
+            with TabbedContent(id="discovery-tabs"):
+                with TabPane("Candidates", id="candidate-tab"):
+                    yield Input(placeholder="Search candidate URLs...", id="candidate-search")
+                    yield Select(self.CATEGORIES, value="all", id="candidate-category")
+                    yield Static("0 candidates", id="candidate-count")
+                    yield DataTable(id="candidate-table", cursor_type="row", zebra_stripes=True)
+                with TabPane("Page navigation", id="navigation-tab"):
+                    yield Static(
+                        "Select a candidate classified as a page, then choose Follow Page. "
+                        "Each page is added to this navigation history.",
+                        id="navigation-help",
+                    )
+                    yield Static("Navigation history is empty.", id="navigation-history")
+                    yield Button("Follow Selected Page", id="follow-selected")
+                with TabPane("Selected candidate", id="details-tab"):
+                    yield Static("Select a candidate from the table.", id="candidate-details")
+                    yield Button("Inspect Selected URL", id="inspect-selected")
+                    yield Button("Download Selected", id="download-selected", variant="primary")
+                    yield Static("Storage destination")
+                    yield Select(
+                        self.storage_options,
+                        value=self.storage_default_value,
+                        id="discovery-storage",
+                    )
             yield self.back_button()
         yield Footer()
 
@@ -604,6 +599,12 @@ class DiscoveryScreen(BackScreen):
             self._show_candidate_rows()
 
     def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
+        if event.data_table.id != "candidate-table":
+            return
+        self.selected_key = str(event.row_key.value)
+        self._update_selected_details()
+
+    def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
         if event.data_table.id != "candidate-table":
             return
         self.selected_key = str(event.row_key.value)
