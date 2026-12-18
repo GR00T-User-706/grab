@@ -19,6 +19,12 @@
 - add selected-page navigation with breadcrumb and back history
 - run discovery fetches asynchronously and keep URL inspection on-demand for the selected candidate
 
+### Fixes
+
+- distinguish source-checkout shell modules from the new `lib/grab/` Python package directory
+- match package metadata assertions to the repository's existing folded Maintainer field
+- allow `grab --inspect-url` to use the repository-local `bin/urlinspect` helper before package installation
+
 ## [1.5.0]
 
 ### Features
