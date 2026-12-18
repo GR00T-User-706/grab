@@ -4,4 +4,6 @@
 
 
 URL discovery lives in `lib/discover.sh`. It uses the shared curl download path to inspect one HTML document, extracts link and media URL attributes, resolves relative URLs, filters non-HTTP schemes, and classifies candidates. The CLI requires an explicit candidate selection and a separate confirmation before invoking the existing downloader. `--discover-list` exposes tab-separated results for the Textual frontend. Discovery does not recursively crawl pages or execute downloaded content.
-\n\n`urlinspect` is a standalone Python utility. It issues HEAD requests only, records each HTTP redirect response and destination, and reports the final response without reading or saving a response body. It permits loopback, private-network, and link-local destinations so users can inspect services on their own devices and networks. It does not launch external browsers, execute content, or invoke the downloader. The Textual frontend can call this utility as a separate operation.\n
+
+
+`urlinspect` is a standalone Python utility. It issues HEAD requests only, records each HTTP redirect response and destination, and reports the final response without reading or saving a response body. It permits loopback, private-network, and link-local destinations so users can inspect services on their own devices and networks. It does not launch external browsers, execute content, or invoke the downloader. The Textual frontend can call this utility as a separate operation.
