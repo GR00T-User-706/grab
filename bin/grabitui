@@ -160,6 +160,7 @@ class MainScreen(Screen):
             )
             yield Button("New Download", id="new-download", variant="primary")
             yield Button("Discovery", id="discovery")
+            yield Button("URL Inspector", id="url-inspector")
             yield Button("Destinations", id="destinations")
             yield Button("Configuration", id="configuration")
             yield Button("Diagnostics", id="diagnostics")
@@ -174,6 +175,7 @@ class MainScreen(Screen):
         actions = {
             "new-download": DownloadScreen,
             "discovery": DiscoveryScreen,
+            "url-inspector": URLInspectScreen,
             "destinations": DestinationsScreen,
             "configuration": ConfigurationScreen,
             "diagnostics": DiagnosticsScreen,
@@ -426,6 +428,7 @@ class DiscoveryScreen(BackScreen):
             yield Static("Candidate")
             yield Select([("Run discovery first", "")], value="", id="candidate")
             with Horizontal(classes="actions"):
+                yield Button("Inspect Selected", id="inspect-selected")
                 yield Button("Download Selected", id="download-selected", variant="primary")
                 yield self.back_button()
         yield Footer()
@@ -463,6 +466,14 @@ class DiscoveryScreen(BackScreen):
                 )
                 self.query_one("#candidate", Select).set_options(options)
             return
+        if event.button.id == "inspect-selected":
+            selected = self.query_one("#candidate", Select).value
+            candidate = self.candidates.get(str(selected))
+            if candidate is None:
+                self.notify("Select a discovered candidate first.", severity="error")
+                return
+            self.app.push_screen(URLInspectScreen(candidate[1]))
+            return
         if event.button.id == "download-selected":
             selected = self.query_one("#candidate", Select).value
             candidate = self.candidates.get(str(selected))
@@ -482,6 +493,65 @@ class DiscoveryScreen(BackScreen):
                 args += ["--storage", str(storage)]
             args.append(candidate_url)
             self.request_download(args, f"Download discovered candidate {candidate_url}")
+
+
+class URLInspectScreen(BackScreen):
+    """Inspect one URL without downloading its response body."""
+
+    def __init__(self, url: str = "") -> None:
+        super().__init__()
+        self.initial_url = url
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static("URL Inspector", classes="screen-title")
+            yield Input(value=self.initial_url, placeholder="http://127.0.0.1:8080/", id="inspect-url")
+            yield Button("Inspect URL", id="inspect-url-button", variant="primary")
+            yield Static("No inspection performed.", id="inspect-output")
+            yield self.back_button()
+        yield Footer()
+
+    def on_mount(self) -> None:
+        if self.initial_url:
+            self.start_inspection(self.initial_url)
+
+    def start_inspection(self, url: str) -> None:
+        self.query_one("#inspect-output", Static).update("Inspecting HTTP response and redirect chain...")
+        self.run_worker(
+            self._inspect(url),
+            name="urlinspect",
+            group="urlinspect",
+            exclusive=True,
+            exit_on_error=False,
+        )
+
+    async def _inspect(self, url: str) -> None:
+        try:
+            process = await asyncio.create_subprocess_exec(
+                "urlinspect", url,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT,
+            )
+            output, _ = await process.communicate()
+            self.query_one("#inspect-output", Static).update(
+                output.decode("utf-8", errors="replace") or "(no output)"
+            )
+        except Exception:
+            logging.exception("URL inspection failed")
+            self.query_one("#inspect-output", Static).update(
+                f"URL inspection could not run. See {PYTHON_LOG or 'the launch terminal'}."
+            )
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
+        elif event.button.id == "inspect-url-button":
+            url = self.query_one("#inspect-url", Input).value.strip()
+            if not url:
+                self.notify("URL is required.", severity="error")
+                return
+            self.start_inspection(url)
 
 
 class OutputScreen(BackScreen):
