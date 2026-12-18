@@ -21,9 +21,9 @@ else
   fail=1
 fi
 if python "$ROOT/tests/test_grabitui_async.py" "$ROOT/bin/grabitui"; then
-  printf 'PASS test_grabitui_async.py\\n'
+  printf '%s\\n' 'PASS test_grabitui_async.py'
 else
-  printf 'FAIL test_grabitui_async.py\\n'
+  printf '%s\\n' 'FAIL test_grabitui_async.py'
   fail=1
 fi
 exit "$fail"
