@@ -48,8 +48,8 @@ grab_main() {
 
   if [[ "$op" == config-edit ]]; then config_edit; return $?; fi
   if [[ "$op" == inspect-url ]]; then
-    [[ -n "$url" ]] || { printf 'grab: --inspect-url requires a URL\\n' >&2; return 2; }
-    command -v urlinspect >/dev/null 2>&1 || { printf 'grab: urlinspect is not installed\\n' >&2; return 127; }
+    [[ -n "$url" ]] || { printf 'grab: --inspect-url requires a URL\n' >&2; return 2; }
+    command -v urlinspect >/dev/null 2>&1 || { printf 'grab: urlinspect is not installed\n' >&2; return 127; }
     urlinspect "$url"
     return $?
   fi
