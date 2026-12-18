@@ -38,7 +38,7 @@ try:
     from textual.app import App, ComposeResult
     from textual.containers import Container, Horizontal, VerticalScroll
     from textual.screen import ModalScreen, Screen
-    from textual.widgets import Button, Footer, Header, Input, Select, Static
+    from textual.widgets import Button, Footer, Header, Input, LoadingIndicator, Select, Static
 except ImportError:
     logging.exception("Textual import failed")
     print(
@@ -226,6 +226,7 @@ class DownloadProgressScreen(BackScreen):
         with VerticalScroll():
             yield Static("Download in progress", classes="screen-title")
             yield Static("Starting grab-cli...", id="download-status")
+            yield LoadingIndicator(id="download-spinner")
             yield Static("", id="download-output")
             yield Button("Cancel Download", id="cancel-download", variant="error")
         yield Footer()
@@ -274,6 +275,7 @@ class DownloadProgressScreen(BackScreen):
             self.query_one("#download-status", Static).update(
                 "Download cancelled. The grab-cli process was stopped."
             )
+            self.query_one("#download-spinner", LoadingIndicator).display = False
             cancel_button = self.query_one("#cancel-download", Button)
             cancel_button.label = "Back"
         except Exception:
