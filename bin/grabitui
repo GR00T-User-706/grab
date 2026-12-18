@@ -516,14 +516,14 @@ class DiscoveryScreen(BackScreen):
                 self.selected_key = None
                 self._show_candidate_rows()
                 self.query_one("#discovery-status", Static).update(
-                    f"Discovery failed (exit {process.returncode}).\\n\\n{text_output}"
+                    f"Discovery failed (exit {process.returncode}).\n\n{text_output}"
                 )
                 self.query_one("#discovery-spinner", LoadingIndicator).display = False
                 return
 
             candidates = {}
             for line in text_output.splitlines():
-                parts = line.split("\\t", 2)
+                parts = line.split("\t", 2)
                 if len(parts) != 3:
                     continue
                 index, kind, candidate_url = parts
@@ -593,9 +593,9 @@ class DiscoveryScreen(BackScreen):
             return
         kind, candidate_url = candidate
         target.update(
-            f"Candidate: {self.selected_key}\\n"
-            f"Category: {kind}\\n"
-            f"URL: {candidate_url}\\n\\n"
+            f"Candidate: {self.selected_key}\n"
+            f"Category: {kind}\n"
+            f"URL: {candidate_url}\n\n"
             "Inspection sends a request only for this selected URL. "
             "Downloading remains a separate confirmed action."
         )
@@ -603,7 +603,7 @@ class DiscoveryScreen(BackScreen):
     def _update_history(self) -> None:
         history = [*self.history, self.current_url] if self.current_url else self.history
         self.query_one("#navigation-history", Static).update(
-            "Navigation history:\\n" + ("\\n".join(
+            "Navigation history:\n" + ("\n".join(
                 f"{position + 1}. {url}" for position, url in enumerate(history)
             ) if history else "No pages visited.")
         )
