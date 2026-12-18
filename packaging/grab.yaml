@@ -8,7 +8,7 @@ control:
     <crypto_code_weaver_syndicate@proton.me>
   Section: net
   Priority: optional
-  Depends: bash, curl, coreutils, grep, sed, gawk
+  Depends: bash, curl, coreutils, grep, sed, gawk, python
   Description: |-
     GRAB command-line download manager for Termux.
      Modular Bash downloader with selectable Android/Termux storage destinations,
