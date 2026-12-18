@@ -20,7 +20,8 @@ grab --video 'https://example.org/video.mp4'
 grab --force-direct --video 'https://example.org/video?token=abc'
 grab --page 'https://example.org/' --filename index.html
 grab --discover 'https://example.org/'
-grab --discover-match mp4 'https://example.org/gallery'\nurlinspect 'https://example.org/redirect'
+grab --discover-match mp4 'https://example.org/gallery'
+urlinspect 'https://example.org/redirect'
 grab --dry-run --archive 'https://example.org/archive.tar.xz'
 grab --check
 grab --logs
