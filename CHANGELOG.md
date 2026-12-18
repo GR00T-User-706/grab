@@ -13,7 +13,7 @@
 
 ### Discovery workspace
 
-- replace the single-candidate dropdown with a searchable, category-filtered DataTable workspace
+- remove the fixed 200-candidate discovery cutoff while retaining the 10 MiB source-page limit\n- replace the single-candidate dropdown with a searchable, category-filtered DataTable workspace
 - add Candidates, Page navigation, and Selected candidate tabs
 - retain the complete discovered candidate set while filtering visible rows
 - add selected-page navigation with breadcrumb and back history
