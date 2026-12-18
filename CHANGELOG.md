@@ -11,6 +11,14 @@
 
 - scan page source for extension-matched URLs and confirm/log each candidate independently
 
+### Discovery workspace
+
+- replace the single-candidate dropdown with a searchable, category-filtered DataTable workspace
+- add Candidates, Page navigation, and Selected candidate tabs
+- retain the complete discovered candidate set while filtering visible rows
+- add selected-page navigation with breadcrumb and back history
+- run discovery fetches asynchronously and keep URL inspection on-demand for the selected candidate
+
 ## [1.5.0]
 
 ### Features
