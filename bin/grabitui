@@ -443,6 +443,7 @@ class DiscoveryScreen(BackScreen):
                 yield Button("Find Links", id="find-links", variant="primary")
                 yield Button("Back to Previous Page", id="history-back", disabled=True)
             yield Static("No discovery results loaded.", id="discovery-status")
+            yield LoadingIndicator(id="discovery-spinner")
             yield Static("Current page: —", id="discovery-breadcrumb")
             with TabbedContent(id="discovery-tabs"):
                 with TabPane("Candidates", id="candidate-tab"):
@@ -484,6 +485,7 @@ class DiscoveryScreen(BackScreen):
         self.current_url = url
         self.query_one("#discovery-url", Input).value = url
         self.query_one("#discovery-status", Static).update("Fetching page and extracting links...")
+        self.query_one("#discovery-spinner", LoadingIndicator).display = True
         self.query_one("#discovery-breadcrumb", Static).update(
             "Current page: " + "  >  ".join([*self.history, self.current_url])
         )
@@ -512,6 +514,7 @@ class DiscoveryScreen(BackScreen):
                 self.query_one("#discovery-status", Static).update(
                     f"Discovery failed (exit {process.returncode}).\\n\\n{text_output}"
                 )
+                self.query_one("#discovery-spinner", LoadingIndicator).display = False
                 return
 
             candidates = {}
@@ -530,6 +533,7 @@ class DiscoveryScreen(BackScreen):
                 "Filter or search the complete result set, then select an item."
                 if candidates else "No candidate links were found. Nothing was downloaded."
             )
+            self.query_one("#discovery-spinner", LoadingIndicator).display = False
             self._update_history()
         except asyncio.CancelledError:
             raise
@@ -538,6 +542,7 @@ class DiscoveryScreen(BackScreen):
             self.query_one("#discovery-status", Static).update(
                 f"Discovery could not run. See {PYTHON_LOG or 'the launch terminal'}."
             )
+            self.query_one("#discovery-spinner", LoadingIndicator).display = False
 
     def _show_candidate_rows(self) -> None:
         table = self.query_one("#candidate-table", DataTable)
@@ -641,9 +646,6 @@ class DiscoveryScreen(BackScreen):
                 self.app.push_screen(URLInspectScreen(candidate_url))
                 return
             if button_id == "follow-selected":
-                if kind != "page":
-                    self.notify("Only candidates classified as pages can be followed.", severity="warning")
-                    return
                 self.start_discovery(candidate_url)
                 return
             storage = self.query_one("#discovery-storage", Select).value
