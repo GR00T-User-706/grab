@@ -8,7 +8,7 @@ done
 for t in test_arguments.sh test_config.sh test_destinations.sh test_filenames.sh test_logging.sh test_downloads.sh test_discovery.sh test_package.sh; do
   if bash "$ROOT/tests/$t"; then printf 'PASS %s\n' "$t"; else printf 'FAIL %s\n' "$t"; fail=1; fi
 done
-if python -c 'import ast, pathlib; ast.parse(pathlib.Path("'"$ROOT/bin/grabitui"'").read_text())'; then
+if python "$ROOT/tests/test_urlinspect.py"; then\n  printf 'PASS test_urlinspect.py\\n'\nelse\n  printf 'FAIL test_urlinspect.py\\n'\n  fail=1\nfi\nif python -c 'import ast, pathlib; ast.parse(pathlib.Path("'"$ROOT/bin/grabitui"'").read_text())'; then
   printf 'PASS syntax: bin/grabitui\n'
 else
   printf 'FAIL syntax: bin/grabitui\n'
