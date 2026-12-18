@@ -22,6 +22,7 @@ grab --page 'https://example.org/' --filename index.html
 grab --discover 'https://example.org/'
 grab --discover-match mp4 'https://example.org/gallery'
 urlinspect 'https://example.org/redirect'
+grab --inspect-url 'https://example.org/redirect'
 grab --dry-run --archive 'https://example.org/archive.tar.xz'
 grab --check
 grab --logs
