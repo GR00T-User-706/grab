@@ -51,4 +51,15 @@ assert "grabitui.log" in source_path.read_text(encoding="utf-8"), (
     "A dedicated GrabitUI Python error log must be configured"
 )
 
-print("PASS GrabitUI asynchronous download and diagnostics regression checks")
+inspect_worker = find_method("URLInspectScreen", "_inspect")
+assert "create_subprocess_exec" in called_names(inspect_worker), (
+    "URL inspection must run asynchronously without blocking the TUI"
+)
+assert "urlinspect" in source_path.read_text(encoding="utf-8"), (
+    "GrabitUI must invoke the standalone urlinspect utility"
+)
+assert 'id="inspect-selected"' in source_path.read_text(encoding="utf-8"), (
+    "Discovery must expose inspection for the selected candidate"
+)
+
+print("PASS GrabitUI asynchronous download, URL inspection, and diagnostics checks")
