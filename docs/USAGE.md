@@ -40,10 +40,14 @@ Downloads ask for confirmation by default. Use `--yes` to bypass confirmation fo
 
 ## URL discovery
 
-Use `grab --discover 'https://example.org/'` to fetch an HTML page and inspect its links. GRAB resolves relative and protocol-relative links, filters non-HTTP targets, classifies common file extensions, and displays up to 200 candidates. Select candidate numbers, then confirm the download operation separately unless confirmation is disabled in configuration or `--yes` is supplied. Entering `n` or pressing Enter at the selection prompt downloads nothing. `--dry-run --discover URL` preserves dry-run behavior for selected candidates and never transfers them.
+Use `grab --discover 'https://example.org/'` to fetch an HTML page and inspect its links. GRAB resolves relative and protocol-relative links, filters non-HTTP targets, classifies common file extensions, and displays all extracted candidates from the inspected page; there is no fixed 200-candidate cutoff. The existing 10 MiB HTML inspection limit still bounds the source document. Select candidate numbers, then confirm the download operation separately unless confirmation is disabled in configuration or `--yes` is supplied. Entering `n` or pressing Enter at the selection prompt downloads nothing. `--dry-run --discover URL` preserves dry-run behavior for selected candidates and never transfers them.
 
 `grab --discover-list URL` emits tab-separated candidate records for frontends such as GRABITUI. It only inspects the page; it never downloads a discovered candidate. Discovery is limited to the supplied page and does not recursively crawl linked pages. HTML inspection is capped at 10 MiB. Downloaded content is never executed.
 
+
+### GRABITUI Discovery workspace
+
+The Discovery screen presents the full candidate list in a table. Search and category filters change only which rows are visible; they do not remove candidates from the loaded result set. Select a row to inspect its URL, download it, or follow it when it is classified as a page. Page navigation maintains a back history. URL inspection is on-demand for the selected candidate only; the interface does not send status requests for every candidate. Discovery fetching runs asynchronously.
 
 ### Source URL matching
 

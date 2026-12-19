@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""Command-line entry point for urlinspect."""
+
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+SOURCE_MODULE = HERE.parent / "lib" / "grab"
+INSTALLED_MODULE = Path(sys.prefix) / "lib" / "grab"
+for candidate in (SOURCE_MODULE, INSTALLED_MODULE):
+    if candidate.is_dir():
+        sys.path.insert(0, str(candidate))
+        break
+
+from urlinspect import main
+
+if __name__ == "__main__":
+    raise SystemExit(main())

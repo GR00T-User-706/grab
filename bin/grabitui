@@ -38,7 +38,7 @@ try:
     from textual.app import App, ComposeResult
     from textual.containers import Container, Horizontal, VerticalScroll
     from textual.screen import ModalScreen, Screen
-    from textual.widgets import Button, Footer, Header, Input, Select, Static
+    from textual.widgets import Button, DataTable, Footer, Header, Input, LoadingIndicator, Select, Static, TabbedContent, TabPane
 except ImportError:
     logging.exception("Textual import failed")
     print(
@@ -160,6 +160,7 @@ class MainScreen(Screen):
             )
             yield Button("New Download", id="new-download", variant="primary")
             yield Button("Discovery", id="discovery")
+            yield Button("URL Inspector", id="url-inspector")
             yield Button("Destinations", id="destinations")
             yield Button("Configuration", id="configuration")
             yield Button("Diagnostics", id="diagnostics")
@@ -174,6 +175,7 @@ class MainScreen(Screen):
         actions = {
             "new-download": DownloadScreen,
             "discovery": DiscoveryScreen,
+            "url-inspector": URLInspectScreen,
             "destinations": DestinationsScreen,
             "configuration": ConfigurationScreen,
             "diagnostics": DiagnosticsScreen,
@@ -224,6 +226,7 @@ class DownloadProgressScreen(BackScreen):
         with VerticalScroll():
             yield Static("Download in progress", classes="screen-title")
             yield Static("Starting grab-cli...", id="download-status")
+            yield LoadingIndicator(id="download-spinner")
             yield Static("", id="download-output")
             yield Button("Cancel Download", id="cancel-download", variant="error")
         yield Footer()
@@ -272,6 +275,7 @@ class DownloadProgressScreen(BackScreen):
             self.query_one("#download-status", Static).update(
                 "Download cancelled. The grab-cli process was stopped."
             )
+            self.query_one("#download-spinner", LoadingIndicator).display = False
             cancel_button = self.query_one("#cancel-download", Button)
             cancel_button.label = "Back"
         except Exception:
@@ -404,72 +408,260 @@ class DownloadScreen(BackScreen):
 
 
 class DiscoveryScreen(BackScreen):
+    """Large-result discovery workspace with filtering and page navigation."""
+
+    CATEGORIES = [
+        ("All categories", "all"),
+        ("Generic", "generic"),
+        ("Video", "video"),
+        ("Audio", "audio"),
+        ("Image", "image"),
+        ("Document", "document"),
+        ("Page", "page"),
+        ("Site", "site"),
+        ("Script", "script"),
+        ("Archive", "archive"),
+    ]
+
     def __init__(self) -> None:
         super().__init__()
         self.candidates = {}
+        self.visible_keys = []
+        self.selected_key = None
+        self.history = []
+        self.current_url = ""
+        self.discovery_worker = None
+        self.discovery_process = None
         self.storage_options, _, self.sdcard_available, self.configured_default, self.storage_default_value = storage_configuration()
 
     def compose(self) -> ComposeResult:
         yield Header()
         with VerticalScroll():
-            yield Static("URL Discovery", classes="screen-title")
+            yield Static("URL Discovery Workspace", classes="screen-title")
             yield Static("Page URL")
             yield Input(placeholder="https://example.org/", id="discovery-url")
-            yield Static("Storage")
-            yield Select(
-                self.storage_options,
-                value=self.storage_default_value,
-                id="discovery-storage",
-            )
-            yield Button("Find Links", id="find-links", variant="primary")
-            yield Static("No discovery results loaded.", id="discovery-output")
-            yield Static("Candidate")
-            yield Select([("Run discovery first", "")], value="", id="candidate")
             with Horizontal(classes="actions"):
-                yield Button("Download Selected", id="download-selected", variant="primary")
-                yield self.back_button()
+                yield Button("Find Links", id="find-links", variant="primary")
+                yield Button("Back to Previous Page", id="history-back", disabled=True)
+            yield Static("No discovery results loaded.", id="discovery-status")
+            yield LoadingIndicator(id="discovery-spinner")
+            yield Static("Current page: —", id="discovery-breadcrumb")
+            with TabbedContent(id="discovery-tabs"):
+                with TabPane("Candidates", id="candidate-tab"):
+                    yield Input(placeholder="Search candidate URLs...", id="candidate-search")
+                    yield Select(self.CATEGORIES, value="all", id="candidate-category")
+                    yield Static("0 candidates", id="candidate-count")
+                    yield DataTable(id="candidate-table", cursor_type="row", zebra_stripes=True)
+                with TabPane("Page navigation", id="navigation-tab"):
+                    yield Static(
+                        "Select a candidate classified as a page, then choose Follow Page. "
+                        "Each page is added to this navigation history.",
+                        id="navigation-help",
+                    )
+                    yield Static("Navigation history is empty.", id="navigation-history")
+                    yield Button("Follow Selected Page", id="follow-selected")
+                with TabPane("Selected candidate", id="details-tab"):
+                    yield Static("Select a candidate from the table.", id="candidate-details")
+                    yield Button("Inspect Selected URL", id="inspect-selected")
+                    yield Button("Download Selected", id="download-selected", variant="primary")
+                    yield Static("Storage destination")
+                    yield Select(
+                        self.storage_options,
+                        value=self.storage_default_value,
+                        id="discovery-storage",
+                    )
+            yield self.back_button()
         yield Footer()
 
-    def on_button_pressed(self, event: Button.Pressed) -> None:
-        if event.button.id == "back":
-            self.action_back()
-            return
-        if event.button.id == "find-links":
-            url = self.query_one("#discovery-url", Input).value.strip()
-            if not url:
-                self.notify("Page URL is required.", severity="error")
+    def on_mount(self) -> None:
+        table = self.query_one("#candidate-table", DataTable)
+        table.add_columns("No.", "Type", "URL")
+        self.query_one("#discovery-spinner", LoadingIndicator).display = False
+        self._show_candidate_rows()
+
+    def start_discovery(self, url: str, add_history: bool = True) -> None:
+        if self.discovery_worker is not None and self.discovery_worker.is_running:
+            self.discovery_worker.cancel()
+        if add_history and self.current_url and self.current_url != url:
+            self.history.append(self.current_url)
+        self.current_url = url
+        self.query_one("#discovery-url", Input).value = url
+        self.query_one("#discovery-status", Static).update("Fetching page and extracting links...")
+        self.query_one("#discovery-spinner", LoadingIndicator).display = True
+        self.query_one("#discovery-breadcrumb", Static).update(
+            "Current page: " + "  >  ".join([*self.history, self.current_url])
+        )
+        self.query_one("#history-back", Button).disabled = not bool(self.history)
+        self.discovery_worker = self.run_worker(
+            self._discover(url),
+            name="grab-discovery",
+            group="grab-discovery",
+            exclusive=True,
+            exit_on_error=False,
+        )
+
+    async def _discover(self, url: str) -> None:
+        process = None
+        try:
+            process = await asyncio.create_subprocess_exec(
+                GRAB, "--discover-list", url,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT,
+            )
+            self.discovery_process = process
+            output, _ = await process.communicate()
+            text_output = output.decode("utf-8", errors="replace")
+            if process.returncode != 0:
+                self.candidates = {}
+                self.selected_key = None
+                self._show_candidate_rows()
+                self.query_one("#discovery-status", Static).update(
+                    f"Discovery failed (exit {process.returncode}).\n\n{text_output}"
+                )
+                self.query_one("#discovery-spinner", LoadingIndicator).display = False
                 return
-            result = run_grab(["--discover-list", url])
-            output = self.query_one("#discovery-output", Static)
-            self.candidates = {}
-            options = []
-            for line in result.stdout.splitlines():
+
+            candidates = {}
+            for line in text_output.splitlines():
                 parts = line.split("\t", 2)
                 if len(parts) != 3:
                     continue
                 index, kind, candidate_url = parts
-                self.candidates[index] = (kind, candidate_url)
-                options.append((f"{index} | {kind} | {candidate_url}", index))
-            if result.returncode != 0:
-                output.update(f"Discovery failed (exit {result.returncode}).\n\n{result.stdout}")
-                self.query_one("#candidate", Select).set_options([("No candidates", "")])
-            elif not options:
-                output.update("No candidate links were found. Nothing was downloaded.")
-                self.query_one("#candidate", Select).set_options([("No candidates found", "")])
-            else:
-                output.update(
-                    f"Found {len(options)} candidate(s). Review the list, select one, "
-                    "then press Download Selected. Discovery has not downloaded anything."
-                )
-                self.query_one("#candidate", Select).set_options(options)
+                candidates[index] = (kind, candidate_url)
+
+            self.candidates = candidates
+            self.selected_key = next(iter(candidates), None)
+            self._show_candidate_rows()
+            self.query_one("#discovery-status", Static).update(
+                f"Found {len(candidates)} candidate(s). Nothing has been downloaded. "
+                "Filter or search the complete result set, then select an item."
+                if candidates else "No candidate links were found. Nothing was downloaded."
+            )
+            self.query_one("#discovery-spinner", LoadingIndicator).display = False
+            self._update_history()
+        except asyncio.CancelledError:
+            if process is not None and process.returncode is None:
+                process.terminate()
+                try:
+                    await asyncio.wait_for(process.wait(), timeout=2)
+                except asyncio.TimeoutError:
+                    process.kill()
+                    await process.wait()
+            raise
+        except Exception:
+            logging.exception("Discovery request failed in GrabitUI")
+            self.query_one("#discovery-status", Static).update(
+                f"Discovery could not run. See {PYTHON_LOG or 'the launch terminal'}."
+            )
+            self.query_one("#discovery-spinner", LoadingIndicator).display = False
+        finally:
+            if self.discovery_process is process:
+                self.discovery_process = None
+
+    def _show_candidate_rows(self) -> None:
+        table = self.query_one("#candidate-table", DataTable)
+        table.clear()
+        search = self.query_one("#candidate-search", Input).value.casefold()
+        category = self.query_one("#candidate-category", Select).value
+        visible = []
+        for index, (kind, candidate_url) in self.candidates.items():
+            if category not in ("all", kind):
+                continue
+            if search and search not in f"{index} {kind} {candidate_url}".casefold():
+                continue
+            visible.append((index, kind, candidate_url))
+        self.visible_keys = [row[0] for row in visible]
+        for index, kind, candidate_url in visible:
+            table.add_row(index, kind, candidate_url, key=index)
+        self.query_one("#candidate-count", Static).update(
+            f"Showing {len(visible)} of {len(self.candidates)} candidates"
+        )
+        if self.selected_key not in self.visible_keys:
+            self.selected_key = self.visible_keys[0] if self.visible_keys else None
+        if self.selected_key is not None:
+            try:
+                table.move_cursor(row=self.visible_keys.index(self.selected_key), column=0)
+            except Exception:
+                logging.exception("Could not position the discovery candidate cursor")
+        self._update_selected_details()
+
+    def _update_selected_details(self) -> None:
+        target = self.query_one("#candidate-details", Static)
+        candidate = self.candidates.get(self.selected_key)
+        if candidate is None:
+            target.update("No candidate selected in the current filter.")
             return
-        if event.button.id == "download-selected":
-            selected = self.query_one("#candidate", Select).value
-            candidate = self.candidates.get(str(selected))
+        kind, candidate_url = candidate
+        target.update(
+            f"Candidate: {self.selected_key}\n"
+            f"Category: {kind}\n"
+            f"URL: {candidate_url}\n\n"
+            "Inspection sends a request only for this selected URL. "
+            "Downloading remains a separate confirmed action."
+        )
+
+    def _update_history(self) -> None:
+        history = [*self.history, self.current_url] if self.current_url else self.history
+        self.query_one("#navigation-history", Static).update(
+            "Navigation history:\n" + ("\n".join(
+                f"{position + 1}. {url}" for position, url in enumerate(history)
+            ) if history else "No pages visited.")
+        )
+        self.query_one("#history-back", Button).disabled = not bool(self.history)
+
+    def on_input_changed(self, event: Input.Changed) -> None:
+        if event.input.id == "candidate-search":
+            self._show_candidate_rows()
+
+    def on_select_changed(self, event: Select.Changed) -> None:
+        if event.select.id == "candidate-category":
+            self._show_candidate_rows()
+
+    def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
+        if event.data_table.id != "candidate-table":
+            return
+        self.selected_key = str(event.row_key.value)
+        self._update_selected_details()
+
+    def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
+        if event.data_table.id != "candidate-table":
+            return
+        self.selected_key = str(event.row_key.value)
+        self._update_selected_details()
+
+    def _selected_candidate(self):
+        return self.candidates.get(self.selected_key)
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        button_id = event.button.id
+        if button_id == "back":
+            self.action_back()
+            return
+        if button_id == "find-links":
+            url = self.query_one("#discovery-url", Input).value.strip()
+            if not url:
+                self.notify("Page URL is required.", severity="error")
+                return
+            self.start_discovery(url)
+            return
+        if button_id == "history-back":
+            if not self.history:
+                return
+            previous = self.history.pop()
+            self.start_discovery(previous, add_history=False)
+            return
+        candidate = self._selected_candidate()
+        if button_id in ("inspect-selected", "download-selected", "follow-selected"):
             if candidate is None:
-                self.notify("Select a discovered candidate first.", severity="error")
+                self.notify("Select a candidate first.", severity="error")
                 return
             kind, candidate_url = candidate
+            if button_id == "inspect-selected":
+                self.app.push_screen(URLInspectScreen(candidate_url))
+                return
+            if button_id == "follow-selected":
+                self.start_discovery(candidate_url)
+                return
             storage = self.query_one("#discovery-storage", Select).value
             if storage == "__unavailable__":
                 self.notify(
@@ -482,6 +674,65 @@ class DiscoveryScreen(BackScreen):
                 args += ["--storage", str(storage)]
             args.append(candidate_url)
             self.request_download(args, f"Download discovered candidate {candidate_url}")
+
+
+class URLInspectScreen(BackScreen):
+    """Inspect one URL without downloading its response body."""
+
+    def __init__(self, url: str = "") -> None:
+        super().__init__()
+        self.initial_url = url
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll():
+            yield Static("URL Inspector", classes="screen-title")
+            yield Input(value=self.initial_url, placeholder="http://127.0.0.1:8080/", id="inspect-url")
+            yield Button("Inspect URL", id="inspect-url-button", variant="primary")
+            yield Static("No inspection performed.", id="inspect-output")
+            yield self.back_button()
+        yield Footer()
+
+    def on_mount(self) -> None:
+        if self.initial_url:
+            self.start_inspection(self.initial_url)
+
+    def start_inspection(self, url: str) -> None:
+        self.query_one("#inspect-output", Static).update("Inspecting HTTP response and redirect chain...")
+        self.run_worker(
+            self._inspect(url),
+            name="urlinspect",
+            group="urlinspect",
+            exclusive=True,
+            exit_on_error=False,
+        )
+
+    async def _inspect(self, url: str) -> None:
+        try:
+            process = await asyncio.create_subprocess_exec(
+                "urlinspect", url,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT,
+            )
+            output, _ = await process.communicate()
+            self.query_one("#inspect-output", Static).update(
+                output.decode("utf-8", errors="replace") or "(no output)"
+            )
+        except Exception:
+            logging.exception("URL inspection failed")
+            self.query_one("#inspect-output", Static).update(
+                f"URL inspection could not run. See {PYTHON_LOG or 'the launch terminal'}."
+            )
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.action_back()
+        elif event.button.id == "inspect-url-button":
+            url = self.query_one("#inspect-url", Input).value.strip()
+            if not url:
+                self.notify("URL is required.", severity="error")
+                return
+            self.start_inspection(url)
 
 
 class OutputScreen(BackScreen):

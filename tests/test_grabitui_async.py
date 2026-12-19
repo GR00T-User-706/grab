@@ -47,8 +47,40 @@ assert "killpg" in called_names(cancel_worker), (
     "Cancellation must stop the download process group, not just the UI task"
 )
 
+assert "LoadingIndicator" in source_path.read_text(encoding="utf-8"), (
+    "Download screen must show an animated activity indicator"
+)
+
 assert "grabitui.log" in source_path.read_text(encoding="utf-8"), (
     "A dedicated GrabitUI Python error log must be configured"
 )
 
-print("PASS GrabitUI asynchronous download and diagnostics regression checks")
+inspect_worker = find_method("URLInspectScreen", "_inspect")
+assert "create_subprocess_exec" in called_names(inspect_worker), (
+    "URL inspection must run asynchronously without blocking the TUI"
+)
+assert "urlinspect" in source_path.read_text(encoding="utf-8"), (
+    "GrabitUI must invoke the standalone urlinspect utility"
+)
+assert 'id="inspect-selected"' in source_path.read_text(encoding="utf-8"), (
+    "Discovery must expose inspection for the selected candidate"
+)
+
+discovery = next(
+    node for node in tree.body
+    if isinstance(node, ast.ClassDef) and node.name == "DiscoveryScreen"
+)
+discovery_source = ast.get_source_segment(source_path.read_text(encoding="utf-8"), discovery)
+for required in ("DataTable", "TabbedContent", "TabPane", "candidate-search",
+                 "candidate-category", "history-back", "follow-selected",
+                 "inspect-selected", "download-selected"):
+    assert required in discovery_source, f"Discovery workspace is missing {required}"
+assert "create_subprocess_exec" in called_names(find_method("DiscoveryScreen", "_discover")), (
+    "Discovery fetching must run asynchronously"
+)
+assert "self.history.append" in discovery_source, "Page navigation must retain history"
+assert "self.candidates = candidates" in discovery_source, (
+    "Discovery must retain the full CLI candidate set"
+)
+
+print("PASS GrabitUI asynchronous download, URL inspection, and diagnostics checks")

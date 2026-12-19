@@ -68,7 +68,6 @@ discover_candidates() {
     kind="$(discover_classify_url "$resolved")"
     ((count+=1))
     printf '%s\t%s\t%s\n' "$count" "$kind" "$resolved"
-    if (( count >= 200 )); then break; fi
   done < <(discover_extract_links "$html_file")
   return 0
 }

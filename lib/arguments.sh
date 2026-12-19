@@ -16,6 +16,7 @@ grab_main() {
         --list-types) op=types; continue;;
         --list-destinations) op=destinations; continue;;
         --discover) op=discover; continue;;
+        --inspect-url) op=inspect-url; continue;;
         --discover-list) op=discover-list; continue;;
         --discover-match)
           op=discover-match
@@ -46,6 +47,18 @@ grab_main() {
   done
 
   if [[ "$op" == config-edit ]]; then config_edit; return $?; fi
+  if [[ "$op" == inspect-url ]]; then
+    [[ -n "$url" ]] || { printf 'grab: --inspect-url requires a URL\n' >&2; return 2; }
+    if command -v urlinspect >/dev/null 2>&1; then
+      urlinspect "$url"
+    elif [[ -x "$SELF_DIR/urlinspect" ]]; then
+      "$SELF_DIR/urlinspect" "$url"
+    else
+      printf 'grab: urlinspect is not installed and the source-tree helper was not found\\n' >&2
+      return 127
+    fi
+    return $?
+  fi
   config_load || return 78
   log_init
 
