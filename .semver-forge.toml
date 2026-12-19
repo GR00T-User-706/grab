@@ -10,7 +10,7 @@ source = { type = "text", file = "VERSION" }
 
 [git]
 tag_prefix = "v"
-baseline = "551c9bb6a7262c4259760761733075764c7d8937"
+baseline = "9ca5f76e23d2a0c78bdbdb1792be9ce39ce78e93"
 require_clean = true
 unknown_commit = "ignore"
 merge_commits = "ignore"
