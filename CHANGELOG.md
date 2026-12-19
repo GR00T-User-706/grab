@@ -1,5 +1,72 @@
 # Changelog
 
+## [1.6.0]
+
+### Features
+
+- add discovery activity and flexible page following (2d837a14)
+- build searchable discovery workspace (1550a1fc)
+- show animated download activity indicator (3a56b15b)
+- expose URL inspection through grab (b29ad49f)
+- add selected-candidate URL inspection screen (db08fcde)
+- add standalone command entry point (1b821000)
+- add HTTP redirect inspection engine (6476ab2a)
+- match source URLs and confirm each result (5c15d030)
+
+### Fixes
+
+- correct GrabitUI test runner output (7b917a5c)
+- print clean GrabitUI test result lines (818baa16)
+- match actual package metadata and output (f96ffd38)
+- run URL inspector from source checkout (079baf50)
+- distinguish source and installed module layouts (b0215ece)
+- correct discovery delimiter and newline escapes (bc64576d)
+- correct discovery delimiter and newline escapes (070938ad)
+- clean up cancelled discovery subprocesses (44cde83c)
+- retain candidates beyond 200 (e643065e)
+- place discovery panels inside tabs (fe382089)
+- correct URL inspection error newlines (24f08111)
+- correct urlinspect architecture formatting (3b190367)
+- correct urlinspect quick-start formatting (e40534fc)
+- repair urlinspect test runner insertion (10e0efdb)
+- bound live download output buffer (f065993a)
+- stop remaining download child processes on cancel (ac9dc473)
+- initialize diagnostics before Textual imports (6f1c831a)
+- run downloads asynchronously and log Python errors (2ac32649)
+- write clean log records and reject symlink cleanup (7bdfb546)
+
+### Documentation
+
+- record source layout and test corrections (551c9bb6)
+- describe uncapped candidate results (669b6577)
+- describe uncapped candidate results (47e0b271)
+- describe uncapped candidate results (36ad5778)
+- record TUI activity indicator (6c89d12e)
+- record CLI and TUI URL inspector integration (9f77e9a9)
+- document grab URL inspection option (7724018b)
+- record urlinspect Python utility (a1cd42ad)
+- define Python URL inspector boundary (d9139c82)
+- document standalone HTTP URL inspector (1fa9a8d6)
+- record GrabitUI responsiveness fix (2f568fba)
+- document cancellation and error log paths (55a010ba)
+- document async downloads and Python diagnostics (408ed753)
+
+### Maintenance
+
+- cover URL inspection from source checkout (4fe79b64)
+- verify results exceed 200 candidates (a3491d31)
+- add 250-candidate fixture (8f07fa74)
+- assert animated download indicator (eb25b6cd)
+- cover URL inspector worker integration (2c72ff5d)
+- assert urlinspect package files and runtime (61a8da95)
+- include Python URL inspection regression tests (20c68638)
+- package standalone Python inspector (12ceb33f)
+- cover redirects and HTTP response statuses (121fbf8c)
+- run async download regression checks (dc6fa8ec)
+- guard asynchronous download behavior (acb48c65)
+- version 1.5.0 (b66b4fe7)
+
+
 ## [Unreleased]
 
 ### Features
