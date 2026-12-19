@@ -4,6 +4,7 @@
 
 ### Features
 
+
 - add discovery activity and flexible page following (2d837a14)
 - build searchable discovery workspace (1550a1fc)
 - show animated download activity indicator (3a56b15b)
@@ -37,6 +38,7 @@
 
 ### Documentation
 
+
 - record source layout and test corrections (551c9bb6)
 - describe uncapped candidate results (669b6577)
 - describe uncapped candidate results (47e0b271)
@@ -52,6 +54,7 @@
 - document async downloads and Python diagnostics (408ed753)
 
 ### Maintenance
+
 
 - cover URL inspection from source checkout (4fe79b64)
 - verify results exceed 200 candidates (a3491d31)
