@@ -56,6 +56,7 @@
 ### Maintenance
 
 
+- verify the root `build.sh` and installed URL inspector package layout
 - cover URL inspection from source checkout (4fe79b64)
 - verify results exceed 200 candidates (a3491d31)
 - add 250-candidate fixture (8f07fa74)
@@ -94,6 +95,7 @@
 - distinguish source-checkout shell modules from the new `lib/grab/` Python package directory
 - match package metadata assertions to the repository's existing folded Maintainer field
 - allow `grab --inspect-url` to use the repository-local `bin/urlinspect` helper before package installation
+- install the `urlinspect` launcher and Python module in the `grab-cli` package
 
 ## [1.5.0]
 
