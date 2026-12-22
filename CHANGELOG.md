@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.7.1]
+
+### Fixes
+
+- install URL inspector with grab-cli (3fef6aea)
+
+### Documentation
+
+- record URL inspector packaging fix (55113635)
+
+### Maintenance
+
+- verify actual build and URL inspector layout (c1d2981f)
+- generated new packages (7a062f90)
+
+
 ## [1.6.0]
 
 ### Features
