@@ -18,6 +18,9 @@ data_files:
   bin/grab:
     source: bin/grab
     set_shebang: '#!/data/data/com.termux/files/usr/bin/bash'
+  bin/urlinspect:
+    source: bin/urlinspect
+    set_shebang: '#!/data/data/com.termux/files/usr/bin/python'
   lib/grab/logging.sh:
     source: lib/logging.sh
   lib/grab/validation.sh:
@@ -46,6 +49,8 @@ data_files:
     source: lib/discover.sh
   lib/grab/arguments.sh:
     source: lib/arguments.sh
+  lib/grab/urlinspect.py:
+    source: lib/grab/urlinspect.py
   share/man/man1/grab.1:
     source: man/grab.1
   share/doc/grab/VERSION:
